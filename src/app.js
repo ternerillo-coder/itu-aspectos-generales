@@ -11,14 +11,14 @@ const { ESC, BARRA, ANTIB, CORTOS } = window.GUION, IMG = window.IMG;
 const stage = $('#stage'), ui = $('#ui'), hud = $('#hud'), sub = $('#sub'), cv = $('#cv'), cv2 = $('#cv2'), velo = $('#velo');
 const suave = (d, k) => 1 - Math.exp(-d * k);
 /* luz de la imagen: [gamma, suelo]. 0 sala a oscuras, 1 aula normal, 2 proyector flojo. Tecla L */
-const LUZ = [[1, 0], [1.3, .1], [1.65, .17]]; let nivelLuz = (() => { try { const v = localStorage.getItem('ua-luz'); return v === null ? 1 : Math.min(2, Math.max(0, +v || 0)); } catch { return 1; } })();
-function ponLuz() { document.documentElement.dataset.luz = nivelLuz; if (rend) for (const u of [foto.u, post.u]) u.br.value.set(...LUZ[nivelLuz]); }
+const CLARO = document.documentElement.classList.contains('claro'), LUZ = CLARO ? [[1.15, .02], [1.4, .05], [1.75, .09]] : [[1, 0], [1.3, .1], [1.65, .17]]; let nivelLuz = (() => { try { const v = localStorage.getItem('ua-luz'); return v === null ? 1 : Math.min(2, Math.max(0, +v || 0)); } catch { return 1; } })();
+function ponLuz() { document.documentElement.dataset.luz = nivelLuz; if (rend) for (const u of [foto.u, post.u]) u.br.value.set(...(CLARO && u === post.u ? [[1, 0], [1.1, 0], [1.3, .03]] : LUZ)[nivelLuz]); }
 const guarda = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
 const lee = k => { try { return localStorage.getItem(k); } catch { return null; } };
 
 /* ---------- fotografía con profundidad ---------- */
 const FRAG = `precision highp float;varying vec2 v;
-uniform vec2 br;uniform sampler2D a,b,da,db;uniform vec4 ca,cb;uniform vec4 ga,gb;uniform vec3 fa,fb;
+uniform vec2 br;uniform float vi,des;uniform sampler2D a,b,da,db;uniform vec4 ca,cb;uniform vec4 ga,gb;uniform vec3 fa,fb;
 uniform float t,rw,dk,lado,red,fade,mz,sp,fl,mov,tipo,dir;uniform vec2 der;
 float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}
 vec3 desenf(sampler2D i,vec2 u,float bl){if(bl<.012)return texture2D(i,u,-.6).rgb;vec3 s=vec3(0.);float w=0.;
@@ -62,7 +62,7 @@ vec3 cambio(vec2 s){float p=mz,e=sua(p),k=4.*p*(1.-p),gz=h(s*vec2(1600.,900.)+t)
  return mix(mix(B,N,on),A,smoothstep(.8,1.,p))*(1.+.6*k*step(.8,h(vec2(f,1.))));}
 float mota(vec2 s,float e,float k){vec2 p=s*vec2(16.,9.)*e+vec2(t*.05*k,-t*.03*k+sin(t*.2+e)*.2);vec2 c=floor(p);float n=h(c+e);
  vec2 q=fract(p)-.5-.32*vec2(sin(t*.3+n*40.),cos(t*.23+n*70.));return step(.72,n)*smoothstep(.055,.0,length(q))*(.4+.6*sin(t*.7+n*90.));}
-void main(){vec2 s=v;s.y=1.-s.y;
+void main(){vec2 s=v;s.y=1.-s.y;s.x+=des*(1.-sp);
  if(rw>0.){float b=step(.86,h(vec2(floor(s.y*38.),floor(t*22.))));s.x+=rw*(b*(h(vec2(floor(t*22.),floor(s.y*38.)))-.5)*.16+sin(s.y*60.+t*50.)*.002);s.y=mix(s.y,fract(s.y+t*.9),step(.75,rw)*step(.8,h(vec2(floor(t*9.),1.))));}
  vec3 c;float reg=0.;
  if(sp>0.){float x=1.-sp*.5;
@@ -74,8 +74,8 @@ void main(){vec2 s=v;s.y=1.-s.y;
  float l=dot(c,vec3(.3,.59,.11));
  c=clamp(c,0.,1.);c=mix(c,c*c*(3.-2.*c),.35);c+=vec3(-.012,.004,.010)*(1.-smoothstep(0.,.45,l));c*=mix(vec3(1.),vec3(1.05,1.,.93),smoothstep(.35,.9,l));
  c+=mov*vec3(1.,.86,.66)*(mota(s,1.,1.)*.10+mota(s+.37,1.9,1.6)*.06)*(.25+smoothstep(.04,.5,l));
- float x=lado>0.?1.-s.x:s.x;c*=fl;c*=1.-dk*(1.-smoothstep(.34,.80,x))*.9*(1.-sp);c*=1.-.35*smoothstep(.55,1.,s.y);
- vec2 w=s-.5;c*=1.-smoothstep(.15,.95,dot(w,w)*2.)*.6;c=mix(c,c*vec3(1.5,.62,.55),red);
+ float x=lado>0.?1.-s.x:s.x;c*=fl;c*=1.-dk*(1.-smoothstep(.34,.80,x))*.9*(1.-sp);c*=1.-.35*vi*smoothstep(.55,1.,s.y);
+ vec2 w=s-.5;c*=1.-smoothstep(.15,.95,dot(w,w)*2.)*.6*vi;c=mix(c,c*vec3(1.5,.62,.55),red);
  float gr=h(floor(s*vec2(1100.,619.))+floor(t*24.*mov)*vec2(7.3,3.1))-.5;c+=gr*(.05*(1.-.6*l)+.12*rw);c+=rw*.06*step(.5,fract(s.y*220.));
  c=pow(max(c,0.),vec3(1./br.x));c=br.y*vec3(.65,1.,.95)+c*(1.-br.y);gl_FragColor=vec4(c*fade,1.);}`;
 
@@ -83,7 +83,7 @@ class Foto {
   constructor() {
     const { Nt, dt, Tn, Gn, ii, de, C } = M, V4 = () => ({ x: .5, y: .5, z: 1.05, w: 1, set(...q) { [this.x, this.y, this.z, this.w] = q; } });
     this.cache = new Map();
-    const u = this.u = { t: 0, rw: 0, dk: 1, lado: -1, red: 0, fade: 1, mz: 1, sp: 0, fl: 1, mov: CALMA ? 0 : 1, tipo: 0, dir: 1 };
+    const u = this.u = { t: 0, rw: 0, dk: 1, lado: -1, red: 0, fade: 1, mz: 1, sp: 0, vi: CLARO ? 0 : 1, des: 0, fl: 1, mov: CALMA ? 0 : 1, tipo: 0, dir: 1 };
     for (const k in u) u[k] = { value: u[k] };
     for (const k of ['a', 'b', 'da', 'db']) u[k] = { value: null };
     for (const k of ['ca', 'cb', 'ga', 'gb']) u[k] = { value: [0, 0, 1, 1] };
@@ -104,14 +104,14 @@ class Foto {
   }
   capa(k, o) {
     const g = IMG[k].g || [1, 1];
-    return { k, c: [...(o.de || o.a || [.5, .5, 1.05])], a: [...(o.a || o.de || [.5, .5, 1.05])], v: (o.v ?? .12) * 1.7, w: o.flip ? -1 : 1, g: [g[0] * (o.luz ?? 1), g[1], o.gris || 0, 0], bl: o.blur || 0, blT: o.blur || 0, rk: o.rack && !CALMA ? 1 : 0, fz: 0 };
+    return { k, c: [...(o.de || o.a || [.5, .5, 1.05])], a: [...(o.a || o.de || [.5, .5, 1.05])], v: (o.v ?? .12) * 1.7, w: o.flip ? -1 : 1, g: [g[0] * (CLARO ? Math.max(.95, o.luz ?? 1) * ({ pasillo: 1.7, frasco1: 1.45, petri: 1.35, mesilla: 1.5, andres: 1.35, manuel: 1.25 }[k] || 1.08) : o.luz ?? 1), g[1], o.gris || 0, 0], bl: o.blur || 0, blT: o.blur || 0, rk: o.rack && !CALMA ? 1 : 0, fz: 0 };
   }
   /* tr: tipo de cambio de plano; 0 = sin animación */
   muestra(k, o = {}, tr = 'funde') {
     const N = { funde: [0, 1], barrido: [1, .8], empuje: [2, .85], colonia: [3, 1.7], luz: [4, 1.25], foco: [5, 1.3], corte: [6, .5] }, [tipo, seg] = N[tr] || [0, 1];
     this.ant = this.act && { ...this.act, c: [...this.act.c], a: [...this.act.a] }; this.act = this.capa(k, o);
     const ya = !this.ant || !tr || CALMA; this.u.mz.value = ya ? 1 : 0; this.vel = 1 / seg; this.u.tipo.value = tipo; this.u.dir.value = o.der ? -1 : 1;
-    this.dkT = o.osc ?? 1; this.redT = o.rojo || 0; this.u.lado.value = o.der ? 1 : -1; this.spT = 0; this.u.sp.value = 0;
+    this.dkT = CLARO ? 0 : o.osc ?? 1; this.redT = o.rojo || 0; this.u.lado.value = o.der ? 1 : -1; this.spT = 0; this.u.sp.value = 0;
     if (ya) { this.u.dk.value = this.dkT; this.u.red.value = this.redT; }
   }
   /* cada avance empuja un poco la cámara */
@@ -123,7 +123,7 @@ class Foto {
     u.red.value += (this.redT * (q ? .8 : .6 + .4 * Math.sin(t * 3.6)) - u.red.value) * Math.min(1, d * 4);
     u.dk.value += (this.dkT - u.dk.value) * suave(d, 2.2); u.mz.value = Math.min(1, u.mz.value + d * this.vel); u.sp.value += (this.spT - u.sp.value) * suave(d, 2.6); if (u.sp.value < .003) u.sp.value = 0;
     const p = this.act.k === 'pasillo' && !q ? Math.max(0, Math.sin(t * .9) * Math.sin(t * 2.3) - .72) * 1.6 : 0; u.fl.value += (1 - p - u.fl.value) * Math.min(1, d * 14);
-    u.der.value.set(q ? 0 : .013 * Math.sin(t * .42), q ? 0 : .006 * Math.cos(t * .33));
+    u.des.value += ((this.desT || 0) - u.des.value) * suave(d, 5); u.der.value.set(q ? 0 : .013 * Math.sin(t * .42), q ? 0 : .006 * Math.cos(t * .33));
     const pon = (c, S) => {
       const s = q ? 1 : suave(d, c.v * 1.6); for (let i = 0; i < 3; i++) c.c[i] += (c.a[i] - c.c[i]) * s;
       c.bl += (c.blT - c.bl) * suave(d, 2.6); c.rk += (0 - c.rk) * suave(d, 1.3); if (c.rk < .02) c.rk = 0;
@@ -180,7 +180,29 @@ function fondo2d(b, b2) {
   const x = cv2.getContext('2d'); x.clearRect(0, 0, 1600, 900);
   const una = (b, x0, w) => { const k = b.m ? 'm_' + b.m : b.k, im = (IMG[k] || IMG.escudo).img, c = b.m ? [.5, .5, 1.03] : b.a || b.de || [.5, .5, 1.05], z = Math.max(1.02, c[2]), W = 1600 * z, H = 900 * z, cx = b.flip ? 1 - c[0] : c[0]; x.save(); x.beginPath(); x.rect(x0, 0, w, 900); x.clip(); x.filter = `brightness(${b.blur ? .45 : .85})${b.blur ? ' blur(14px)' : ''}`; const X = Math.min(x0, Math.max(x0 + w - W, x0 + w / 2 - cx * W)), Y = Math.min(0, Math.max(900 - H, 450 - c[1] * H)); if (b.flip) { x.translate(2 * X + W, 0); x.scale(-1, 1); } x.drawImage(im, X, Y, W, H); x.restore(); };
   if (b2) { una(b, 0, 800); una(b2, 800, 800); } else una(b, 0, 1600);
-  const g = x.createLinearGradient(b.der ? 1600 : 0, 0, b.der ? 0 : 1600, 0), o = b2 ? .3 : b.m ? .85 : .92 * (b.osc ?? 1); g.addColorStop(0, `rgba(5,8,7,${o})`); g.addColorStop(.4, `rgba(5,8,7,${o * .85})`); g.addColorStop(.8, 'rgba(5,8,7,0)'); x.fillStyle = g; x.fillRect(0, 0, 1600, 900);
+  const g = x.createLinearGradient(b.der ? 1600 : 0, 0, b.der ? 0 : 1600, 0), o = b2 ? .3 : b.m ? .85 : .92 * (b.osc ?? 1); g.addColorStop(0, `rgba(5,8,7,${o})`); g.addColorStop(.4, `rgba(5,8,7,${o * .85})`); g.addColorStop(.8, 'rgba(5,8,7,0)'); if (!CLARO) { x.fillStyle = g; x.fillRect(0, 0, 1600, 900); }
+}
+/* versión clara: la foto vive en un visor que ocupa el hueco que deja el texto; el microscopio, toda la pantalla */
+let hueco = null, marco, guia;
+if (CLARO) {
+  marco = document.createElement('div'); marco.id = 'marco'; guia = document.createElement('div'); guia.id = 'guia'; stage.append(marco, guia);
+  const B = []; ESC.forEach(e => { if (!e.x) { const u = B[B.length - 1]; u && u.b === e.b ? u.s += e.s : B.push({ b: e.b, s: e.s }); } }); guia.innerHTML = B.map(q => `<i style="--p:${q.s}"></i>`).join(''); guia.B = B;
+}
+function mide() {
+  ui.classList.add('medir'); const S = stage.getBoundingClientRect(), k = S.width / 1600; let a = 1600, z = 0;
+  const caja = q => { if (q.width < 2 || q.height < 2) return; a = Math.min(a, (q.left - S.left) / k); z = Math.max(z, (q.right - S.left) / k); };
+  const w = document.createTreeWalker(ui, 4), r = document.createRange(); while (w.nextNode()) if (w.currentNode.textContent.trim()) { r.selectNodeContents(w.currentNode); [...r.getClientRects()].forEach(caja); }
+  $$('img,.tracto,.pend,.cien,.jars,.opt,.q,.ecg,.abg,.rng>div,.vac>div,.two .st,.lad .st,table', ui).forEach(e => caja(e.getBoundingClientRect())); ui.classList.remove('medir'); if (ESC[i].rebob) z = Math.max(z, 1110); hueco = [a, z];
+}
+function encuadra() {
+  if (!CLARO || !hueco) return; const e = ESC[i], b = bgAct || e.bg, der = !!e.bg.der, y1 = stage.classList.contains('lleno') ? 856 : 706; let x0 = der ? 44 : hueco[1] + 56, x1 = der ? hueco[0] - 56 : 1556, y0 = 44;
+  const todo = !!(b.m && rend), no = !todo && !e.parte && x1 - x0 < 240; if (e.parte) [x0, x1] = [44, 1556];
+  if (todo) [x0, y0, x1] = [0, 0, 1600]; else if (no) x0 = der ? 44 : 1555, x1 = x0 + 1; const Y = todo ? 900 : y1, c = todo || no ? 0 : 44;
+  $('#visor').style.clipPath = `polygon(${x0}px ${y0}px,${x1 - c}px ${y0}px,${x1}px ${y0 + c}px,${x1}px ${Y}px,${x0 + c}px ${Y}px,${x0}px ${Y - c}px)`;
+  marco.classList.toggle('no', todo || no); $('#visor').classList.toggle('no', no); Object.assign(marco.style, { left: x0 + 'px', top: y0 + 'px', width: x1 - x0 + 'px', height: Y - y0 + 'px' });
+  sub.style.setProperty('--an', (todo || no || e.parte ? 760 : Math.min(760, Math.max(430, x1 - x0 - (der ? 40 : -50)))) + 'px');
+  const m = (x0 + x1) / 3200, d = (der ? .28 : .72) - m; if (foto) foto.desT = todo || no || e.parte ? 0 : Math.max(-x0 / 1600, Math.min(1 - x1 / 1600, d));
+  let q = previsto(i) + e.s * (n + 1) / pasos(e); $$('i', guia).forEach((g, k) => { const v = Math.max(0, Math.min(1, q / guia.B[k].s)); q -= guia.B[k].s; g.style.setProperty('--v', v * 100 + '%'); });
 }
 let bgAct = null;
 /* elige el cambio de plano según lo que cuenta la pantalla */
@@ -199,7 +221,7 @@ function fondo(b, ya) {
   const micr = b.m || plano === 'micro'; pend = b; trP = tr; opsT = !micr && tr === 'negro' ? 0 : 1;
   if (b.m || plano === 'micro') Son.soplo(.8, b.m ? 300 : 1600, b.m ? 1800 : 260, .16); else if (tr === 'barrido' || tr === 'empuje') Son.soplo(.6, 500, 2200, .10);
 }
-function aFijo(motivo) { if (!rend) return; console.warn('Modo fijo:', motivo); rend = null; foto = micro = null; cv.style.display = 'none'; cv2.style.display = 'block'; const e = ESC[i]; fondo2d(e.bg, e.parte && n >= e.parte[0] ? { k: e.parte[1], ...e.parte[2] } : null); aviso('Modo ligero'); }
+function aFijo(motivo) { if (!rend) return; console.warn('Modo fijo:', motivo); rend = null; foto = micro = null; cv.style.display = 'none'; cv2.style.display = 'block'; const e = ESC[i]; fondo2d(e.bg, e.parte && n >= e.parte[0] ? { k: e.parte[1], ...e.parte[2] } : null); encuadra(); aviso('Modo ligero'); }
 
 let t0 = performance.now(), prev = t0;
 function bucle(ahora) {
@@ -212,7 +234,7 @@ function bucle(ahora) {
   else if (pend && opsT) { const m = pend.m, mm = plano === 'micro' && m; plano === 'micro' ? post.render(rend, micro, t) : (foto.u.fade.value = 1, rend.render(foto.escena, foto.cam)); tapa(cv, mm ? 'empuje' : m ? 'inmersion' : 'emersion'); pintaFondo(pend, 0); pend = null; }
   if (plano === 'micro') {
     cv.style.opacity = ops; micro.update(d, t);
-    const nv = micro.nivel || 0, f = micro.scene.fog.color, R = [[.071, .11, .035], [.16, .05, .03], [.24, .035, .028]][nv > 1 ? 2 : nv] || [.02, .02, .02];
+    const nv = micro.nivel || 0, f = micro.scene.fog.color, R = CLARO ? [[.50, .60, .66], [.64, .54, .52], [.70, .48, .44]][nv > 1 ? 2 : nv] : [[.071, .11, .035], [.16, .05, .03], [.24, .035, .028]][nv > 1 ? 2 : nv] || [.02, .02, .02];
     if (nv) { f.r += (R[0] - f.r) * suave(d, 1.2); f.g += (R[1] - f.g) * suave(d, 1.2); f.b += (R[2] - f.b) * suave(d, 1.2); } else f.copy(micro.fog0);
     micro.scene.background.copy(nv ? f : micro.bg0); post.render(rend, micro, t);
   } else { cv.style.opacity = 1; foto.u.fade.value = ops; foto.update(dl, t); rend.render(foto.escena, foto.cam); }
@@ -288,12 +310,12 @@ function estado(adelante) {
   if (e.bg2) { const b = n >= e.bg2[0] ? e.bg2[1] : e.bg; if (b !== bgAct) fondo(b, !adelante); }
   if (e.rebob) rebobina(adelante);
   if (e.al) e.al(n, { ui, luego, CALMA });
-  Son.pulso(e.ppm || 0); notas();
+  encuadra(); Son.pulso(e.ppm || 0); notas();
 }
 function entra(d = 1, alFinal = false) {
   const e = ESC[i]; n = alFinal ? pasos(e) - 1 : 0; ultimo = performance.now();
   if (foto) foto.u.rw.value = 0; stage.classList.toggle('cine', !!e.cine); ui.className = (e.bg.der ? 'der ' : '') + (e.cls || '') + (e.mal ? ' amenaza' : '') + (d > 0 && !alFinal ? '' : ' quieto'); stage.classList.toggle('medio', !!e.idea);
-  ui.innerHTML = construye(e).replace(/(\d) (%|g|mg|h|mm|días|meses|años|horas|semanas|minutos)(?![\wáéíóú])/g, '$1\u00a0$2'); $$('h1', ui).forEach(h => trocea(h, 1)); $$('h2', ui).forEach(h => trocea(h, h.classList.contains('queda'))); fondo(e.bg, d <= 0);  void ui.offsetWidth; estado(d > 0 && !alFinal); if (d > 0 && e.cine) { const w = $('.cap .who', ui); w && giraMes(w); }
+  ui.innerHTML = construye(e).replace(/(\d) (%|g|mg|h|mm|días|meses|años|horas|semanas|minutos)(?![\wáéíóú])/g, '$1\u00a0$2'); $$('h1', ui).forEach(h => trocea(h, 1)); $$('h2', ui).forEach(h => trocea(h, h.classList.contains('queda'))); fondo(e.bg, d <= 0); if (CLARO) mide(); void ui.offsetWidth; estado(d > 0 && !alFinal); if (d > 0 && e.cine) { const w = $('.cap .who', ui); w && giraMes(w); }
   try { history.replaceState(null, '', location.pathname + location.search + '#' + i); } catch {}
   const s = ESC[salta(i, 1)]; if (rend && foto && s && !s.bg.m) setTimeout(() => foto && rend && rend.initTexture && rend.initTexture(foto.tex(s.bg.k).i), 900);
 }
@@ -366,7 +388,7 @@ const vela = () => navigator.wakeLock?.request('screen').catch(() => {}); docume
   await Promise.all([...Object.values(IMG).map(async m => { m.img = await carga(m.s); if (m.p) m.dep = await carga(m.p); }), document.fonts.ready]);
   if (!/2d/.test(url)) try {
     rend = new M.gr({ canvas: cv, antialias: !BAJA, powerPreference: 'high-performance' }); rend.outputColorSpace = M.Ut; rend.toneMapping = M.cn; rend.setPixelRatio(1); rend.setSize(1600, 900, false);
-    foto = new Foto(); micro = new M.Lr(BAJA); post = new M.Ur(rend, BAJA); post.talla(1600, 900); ponLuz(); micro.fog0 = micro.scene.fog.color.clone(); micro.bg0 = micro.scene.background.clone();
+    foto = new Foto(); micro = new M.Lr(BAJA); post = new M.Ur(rend, BAJA); post.talla(1600, 900); ponLuz(); micro.fog0 = micro.scene.fog.color.clone(); micro.bg0 = micro.scene.background.clone(); if (CLARO) { micro.scene.fog.density = .014; micro.fog0.setRGB(.50, .60, .68); micro.bg0.setRGB(.50, .60, .68); post.u.vi.value = 0; }
     micro.scene.updateMatrixWorld(); micro.update(.01, 0); post.render(rend, micro, 0);
     cv.addEventListener('webglcontextlost', ev => { ev.preventDefault(); aFijo('se ha perdido el contexto gráfico'); });
   } catch (err) { console.warn('Sin WebGL', err); rend = null; foto = micro = null; }

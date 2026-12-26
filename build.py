@@ -13,4 +13,7 @@ css = lee('estilos.css').replace('archivo.woff2', 'data:font/woff2;base64,' + b6
 h = lee('pagina.html')
 for m, v in {'/*ESTILOS*/': css, '/*IMAGENES*/': json.dumps(img), '/*MOTOR*/': lee('motor.js'), '/*ESCENAS*/': lee('escenas.js').replace('%ECO%', 'data:image/jpeg;base64,' + b64(S / 'eco.jpg')), '/*APP*/': lee('app.js')}.items():
     h = h.replace(m, v.replace('</script', '<\\/script') if m != '/*ESTILOS*/' else v)
-(R / 'el-ultimo-antibiotico.html').write_text(h, encoding='utf-8'); print(round(len(h) / 1e6, 2), 'MB')
+# dos aspectos con el mismo guion: sala de cine y laboratorio en blanco
+c = h.replace('<html lang="es">', '<html lang="es" class="claro">', 1).replace('</style>', lee('claro.css') + '</style>', 1)
+for n, t in (('el-ultimo-antibiotico.html', h), ('el-ultimo-antibiotico-claro.html', c)):
+    (R / n).write_text(t, encoding='utf-8'); print(n, round(len(t) / 1e6, 2), 'MB')

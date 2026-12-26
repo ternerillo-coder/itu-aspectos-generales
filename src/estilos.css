@@ -172,3 +172,5 @@ tr.hit td{animation:entrap .7s backwards var(--sua)}tr:nth-child(1) td{animation
 .quieto :is(.vac i,.gem i,.pal>span,.who,.edad,p,p b,td,.opt,.q,.abg div,.jars i,.cla>div,.eco,.vit div,.clim b,.hands,.ev,.tracto path:not(.al)),.quieto :is(.ev,.lad .st)::before{animation:none!important}
 /* sin movimiento, a petición */
 .calma *,.calma *::before,.calma *::after{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01s!important;transition-delay:0s!important}.calma .hands.corre i{animation-duration:var(--seg)!important}
+
+.medir *{animation:none!important;transition:none!important}.medir :is(.st,.opt,.q,.pal>span){transform:none!important}

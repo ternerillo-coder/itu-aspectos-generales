@@ -10,3 +10,10 @@ Clase de 50 minutos sobre infecciones del tracto urinario para 4.º de Medicina.
 El guion está en `src/escenas.js`. Tras cambiarlo, ejecutad `python3 build.py`. La revisión está en `REVISION.md`.
 
 Casos simulados. Las imágenes de pacientes están generadas con inteligencia artificial.
+
+## Dos aspectos, un solo guion
+
+- `el-ultimo-antibiotico.html`: sala de cine, fondo oscuro.
+- `el-ultimo-antibiotico-claro.html`: laboratorio, fondo blanco. Mismo contenido, notas, mandos y tiempos.
+
+`python3 build.py` genera los dos. El contenido se edita una sola vez en `src/escenas.js`; el aspecto claro está en `src/claro.css`.
