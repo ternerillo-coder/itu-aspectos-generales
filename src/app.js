@@ -10,12 +10,15 @@ const BAJA = /baja/.test(url), FIJA = /fija/.test(url);
 const { ESC, BARRA, ANTIB, CORTOS } = window.GUION, IMG = window.IMG;
 const stage = $('#stage'), ui = $('#ui'), hud = $('#hud'), sub = $('#sub'), cv = $('#cv'), cv2 = $('#cv2'), velo = $('#velo');
 const suave = (d, k) => 1 - Math.exp(-d * k);
+/* luz de la imagen: [gamma, suelo]. 0 sala a oscuras, 1 aula normal, 2 proyector flojo. Tecla L */
+const LUZ = [[1, 0], [1.3, .1], [1.65, .17]]; let nivelLuz = (() => { try { const v = localStorage.getItem('ua-luz'); return v === null ? 1 : Math.min(2, Math.max(0, +v || 0)); } catch { return 1; } })();
+function ponLuz() { document.documentElement.dataset.luz = nivelLuz; if (rend) for (const u of [foto.u, post.u]) u.br.value.set(...LUZ[nivelLuz]); }
 const guarda = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
 const lee = k => { try { return localStorage.getItem(k); } catch { return null; } };
 
 /* ---------- fotografía con profundidad ---------- */
 const FRAG = `precision highp float;varying vec2 v;
-uniform sampler2D a,b,da,db;uniform vec4 ca,cb;uniform vec4 ga,gb;uniform vec3 fa,fb;
+uniform vec2 br;uniform sampler2D a,b,da,db;uniform vec4 ca,cb;uniform vec4 ga,gb;uniform vec3 fa,fb;
 uniform float t,rw,dk,lado,red,fade,mz,sp,fl,mov,tipo,dir;uniform vec2 der;
 float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}
 vec3 desenf(sampler2D i,vec2 u,float bl){if(bl<.012)return texture2D(i,u,-.6).rgb;vec3 s=vec3(0.);float w=0.;
@@ -74,7 +77,7 @@ void main(){vec2 s=v;s.y=1.-s.y;
  float x=lado>0.?1.-s.x:s.x;c*=fl;c*=1.-dk*(1.-smoothstep(.34,.80,x))*.9*(1.-sp);c*=1.-.35*smoothstep(.55,1.,s.y);
  vec2 w=s-.5;c*=1.-smoothstep(.15,.95,dot(w,w)*2.)*.6;c=mix(c,c*vec3(1.5,.62,.55),red);
  float gr=h(floor(s*vec2(1100.,619.))+floor(t*24.*mov)*vec2(7.3,3.1))-.5;c+=gr*(.05*(1.-.6*l)+.12*rw);c+=rw*.06*step(.5,fract(s.y*220.));
- gl_FragColor=vec4(max(c,0.)*fade,1.);}`;
+ c=pow(max(c,0.),vec3(1./br.x));c=br.y*vec3(.65,1.,.95)+c*(1.-br.y);gl_FragColor=vec4(c*fade,1.);}`;
 
 class Foto {
   constructor() {
@@ -85,7 +88,7 @@ class Foto {
     for (const k of ['a', 'b', 'da', 'db']) u[k] = { value: null };
     for (const k of ['ca', 'cb', 'ga', 'gb']) u[k] = { value: [0, 0, 1, 1] };
     for (const k of ['fa', 'fb']) u[k] = { value: new C(0, 0, 0) };
-    u.der = { value: new de() };
+    u.der = { value: new de() }; u.br = { value: new de(...LUZ[nivelLuz]) };
     this.escena = new ii(); this.cam = new Gn();
     const m = new dt(new Tn(2, 2), new Nt({ uniforms: u, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: FRAG, depthTest: false, depthWrite: false }));
     m.material.toneMapped = false; m.frustumCulled = false; this.escena.add(m);
@@ -321,7 +324,7 @@ const apaga = f => { const on = stage.classList.toggle('apagado', f === 0 ? fals
 const ayuda = f => $('#help').classList.toggle('on', f === 0 ? false : undefined);
 const pantalla = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => {});
 let num = '', numT;
-$('#help').innerHTML = `<h2>Mandos</h2>${[['▶ del puntero, espacio', 'Avanzar'], ['◀ del puntero', 'Volver un paso, sin repetir animaciones'], ['P', 'Ventana del ponente: notas, siguiente pantalla y reloj'], ['T', 'Reloj en esta pantalla'], ['E', 'Modo ampliado: añade las pantallas opcionales'], ['S', 'Saltar al resumen de este bloque'], ['Número e Intro', 'Ir a esa pantalla'], ['B o punto', 'Pantalla en negro'], ['M', 'Sonido'], ['F o F5', 'Pantalla completa'], ['Q', 'Modo fijo, para equipos lentos'], ['A', 'Quitar o poner el movimiento'], ['Mayús + R', 'Empezar de nuevo y poner el reloj a cero'], ['H', 'Mostrar u ocultar esta ayuda']].map(([a, b]) => `<div><kbd>${a}</kbd><span>${b}</span></div>`).join('')}`;
+$('#help').innerHTML = `<h2>Mandos</h2>${[['▶ del puntero, espacio', 'Avanzar'], ['◀ del puntero', 'Volver un paso, sin repetir animaciones'], ['P', 'Ventana del ponente: notas, siguiente pantalla y reloj'], ['T', 'Reloj en esta pantalla'], ['E', 'Modo ampliado: añade las pantallas opcionales'], ['S', 'Saltar al resumen de este bloque'], ['Número e Intro', 'Ir a esa pantalla'], ['B o punto', 'Pantalla en negro'], ['M', 'Sonido'], ['F o F5', 'Pantalla completa'], ['L', 'Luz de la imagen: aula, proyector flojo o sala a oscuras'], ['Q', 'Modo fijo, para equipos lentos'], ['A', 'Quitar o poner el movimiento'], ['Mayús + R', 'Empezar de nuevo y poner el reloj a cero'], ['H', 'Mostrar u ocultar esta ayuda']].map(([a, b]) => `<div><kbd>${a}</kbd><span>${b}</span></div>`).join('')}`;
 function tecla(ev) {
   const k = ev.key; if (ev.ctrlKey || ev.metaKey || ev.altKey) return; const c = k.toLowerCase();
   if (k === 'F5' || c === 'f') { ev.preventDefault(); return pantalla(); } if (ev.repeat) return ev.preventDefault();
@@ -331,6 +334,7 @@ function tecla(ev) {
   if (['ArrowLeft', 'PageUp', 'ArrowUp', 'Backspace'].includes(k)) { ev.preventDefault(); return vuelve(); }
   if (c === 'b' || c === '.') return apaga(); if (c === 'h' || c === '?') return ayuda(); if (k === 'Escape') { ayuda(0); return apaga(0); }
   if (c === 't') return $('#clock').classList.toggle('on'); if (c === 'm') return Son.activa(); if (c === 'p') return ponente();
+  if (c === 'l') { nivelLuz = (nivelLuz + 1) % 3; guarda('ua-luz', String(nivelLuz)); ponLuz(); return aviso(['Luz: sala a oscuras', 'Luz: aula normal', 'Luz: proyector flojo'][nivelLuz]); }
   if (c === 'q') return aFijo('a petición');
   if (c === 'a') { guarda('ua-calma', CALMA ? null : '1'); return location.reload(); }
   if (c === 'e') { extra = !extra; guarda('ua-extra', extra ? '1' : null); aviso((extra ? 'Modo ampliado: ' : 'Modo de 50 minutos: ') + mmss(previsto(ESC.length)) + ' previstos'); return notas(); }
@@ -362,7 +366,7 @@ const vela = () => navigator.wakeLock?.request('screen').catch(() => {}); docume
   await Promise.all([...Object.values(IMG).map(async m => { m.img = await carga(m.s); if (m.p) m.dep = await carga(m.p); }), document.fonts.ready]);
   if (!/2d/.test(url)) try {
     rend = new M.gr({ canvas: cv, antialias: !BAJA, powerPreference: 'high-performance' }); rend.outputColorSpace = M.Ut; rend.toneMapping = M.cn; rend.setPixelRatio(1); rend.setSize(1600, 900, false);
-    foto = new Foto(); micro = new M.Lr(BAJA); post = new M.Ur(rend, BAJA); post.talla(1600, 900); micro.fog0 = micro.scene.fog.color.clone(); micro.bg0 = micro.scene.background.clone();
+    foto = new Foto(); micro = new M.Lr(BAJA); post = new M.Ur(rend, BAJA); post.talla(1600, 900); ponLuz(); micro.fog0 = micro.scene.fog.color.clone(); micro.bg0 = micro.scene.background.clone();
     micro.scene.updateMatrixWorld(); micro.update(.01, 0); post.render(rend, micro, 0);
     cv.addEventListener('webglcontextlost', ev => { ev.preventDefault(); aFijo('se ha perdido el contexto gráfico'); });
   } catch (err) { console.warn('Sin WebGL', err); rend = null; foto = micro = null; }

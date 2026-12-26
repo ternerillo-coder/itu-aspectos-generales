@@ -11,6 +11,6 @@ for p in sorted((S / 'fotos').glob('*.jpg')):
     if d.exists(): img[k]['p'] = 'data:image/jpeg;base64,' + b64(d)
 css = lee('estilos.css').replace('archivo.woff2', 'data:font/woff2;base64,' + b64(S / 'archivo.woff2'))
 h = lee('pagina.html')
-for m, v in {'/*ESTILOS*/': css, '/*IMAGENES*/': json.dumps(img), '/*MOTOR*/': lee('motor.js'), '/*ESCENAS*/': lee('escenas.js'), '/*APP*/': lee('app.js')}.items():
+for m, v in {'/*ESTILOS*/': css, '/*IMAGENES*/': json.dumps(img), '/*MOTOR*/': lee('motor.js'), '/*ESCENAS*/': lee('escenas.js').replace('%ECO%', 'data:image/jpeg;base64,' + b64(S / 'eco.jpg')), '/*APP*/': lee('app.js')}.items():
     h = h.replace(m, v.replace('</script', '<\\/script') if m != '/*ESTILOS*/' else v)
 (R / 'el-ultimo-antibiotico.html').write_text(h, encoding='utf-8'); print(round(len(h) / 1e6, 2), 'MB')

@@ -6,8 +6,8 @@ Cuatro revisores independientes (clínico, docente, visual y técnico) atacaron 
 
 | Área | Problema en el original | Cambio |
 |---|---|---|
-| Docente | Duraba unos 56 min, aunque el reloj interno marcaba 50 | 47,5 min previstos en 69 pantallas. Otras 15 son opcionales (tecla E) |
-| Docente | 10 de las 14 claves eran la B | Recorrido normal: 3 A, 3 B y 4 C |
+| Docente | Duraba unos 56 min, aunque el reloj interno marcaba 50 | 47,5 min previstos en 69 pantallas. Otras 16 son opcionales (tecla E) |
+| Docente | 10 de las 14 claves eran la B | Recorrido normal: 3 A, 3 B y 3 C |
 | Docente | Sin objetivos, sin debate y sin medida final | Cinco objetivos, dos debates por parejas y un caso de transferencia (Rosa) |
 | Docente | Localizada o sistémica se explicaba en el minuto 33 | Se explica en la apertura, con esquema, y se repasa tras Carlos |
 | Clínico | El final prometía 8 de 8 antibióticos sensibles, con E. coli ya resistente a amoxicilina | 7 de 8. La amoxicilina parte resistente |
@@ -41,7 +41,7 @@ Cuatro revisores independientes (clínico, docente, visual y técnico) atacaron 
 - Las resistencias locales y la disponibilidad de nitrofurantoína y pivmecilinam dependen de cada centro.
 - La fluidez en un equipo con tarjeta gráfica: solo se ha probado con gráficos emulados.
 - La duración es una suma de tiempos estimados, no un ensayo.
-- La ecografía es un dibujo rotulado como esquema.
+- La ecografía es una simulación hecha con IA y así se rotula en la propia imagen.
 
 ## Ampliación: recurrencia y gérmenes
 
@@ -70,3 +70,11 @@ La infografía aportada (Gemini) no se ha incrustado. No trata de gérmenes, pre
 | ExPEC9V distraía: no trata de cistitis | Pasa a la nota del ponente | |
 
 Pendiente de comprobar en farmacia: metenamina, MV140 y trimetoprima en España.
+
+## Luz, ecografía y resistencias regionales
+
+- **Pantallas oscuras.** De media, el 56 % de cada pantalla era casi negro (luminancia menor de 16 sobre 255). Ahora, un 3-4 % en una muestra de 24 pantallas. La tecla L cambia entre aula normal (de inicio), proyector flojo y sala a oscuras, que es el aspecto anterior. Medido en capturas, no en un proyector real.
+- **Ecografía de Carlos.** Simulación docente aportada por el autor. La piedra pasa de 7 a 8 mm para coincidir con ella.
+- **Resistencias.** Pantalla nueva tras la pauta de Lucía: Tena, Rev Esp Quimioter 2010;23(1):36-42, PMID 20232022. Seis hospitales de Castilla-La Mancha, 33.651 aislados de *E. coli*, 2003-2007. Leído el resumen. En la nota, Hidalgo 2025, doi 10.37201/req/016.2024 (Getafe, 2017-2022).
+- **No usado.** El documento sobre el mapa local no trae cifras actuales de Guadalajara. El aumento del 58,8 % que cita para España no se ha podido comprobar y habla de bacteriemias, no de cistitis.
+- **Para compensar el tiempo**, la votación de la prostatitis pasa a opcional. La duración del tratamiento queda en la pantalla siguiente.
