@@ -3,10 +3,12 @@
 (() => {
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const url = location.search + location.hash;
-const CALMA = matchMedia('(prefers-reduced-motion:reduce)').matches || /calma/.test(url);
+const PIDE = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const CALMA = /calma/.test(url) || (() => { try { return localStorage.getItem('ua-calma') === '1'; } catch { return false; } })();
+if (CALMA) document.documentElement.classList.add('calma');
 const BAJA = /baja/.test(url), FIJA = /fija/.test(url);
 const { ESC, BARRA, ANTIB, CORTOS } = window.GUION, IMG = window.IMG;
-const stage = $('#stage'), ui = $('#ui'), hud = $('#hud'), sub = $('#sub'), cv = $('#cv'), cv2 = $('#cv2');
+const stage = $('#stage'), ui = $('#ui'), hud = $('#hud'), sub = $('#sub'), cv = $('#cv'), cv2 = $('#cv2'), velo = $('#velo');
 const suave = (d, k) => 1 - Math.exp(-d * k);
 const guarda = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
 const lee = k => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -14,7 +16,7 @@ const lee = k => { try { return localStorage.getItem(k); } catch { return null; 
 /* ---------- fotografía con profundidad ---------- */
 const FRAG = `precision highp float;varying vec2 v;
 uniform sampler2D a,b,da,db;uniform vec4 ca,cb;uniform vec4 ga,gb;uniform vec3 fa,fb;
-uniform float t,rw,dk,lado,red,fade,mz,sp,fl,mov;uniform vec2 der;
+uniform float t,rw,dk,lado,red,fade,mz,sp,fl,mov,tipo,dir;uniform vec2 der;
 float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}
 vec3 desenf(sampler2D i,vec2 u,float bl){if(bl<.012)return texture2D(i,u,-.6).rgb;vec3 s=vec3(0.);float w=0.;
  for(int k=0;k<20;k++){float f=float(k),r=sqrt((f+.5)/20.)*bl*.03,an=f*2.39996;vec3 c=textureLod(i,u+vec2(cos(an),sin(an)*1.7778)*r,bl*3.6).rgb;float q=1.+3.*dot(c,c);s+=c*q;w+=q;}return s/w;}
@@ -30,6 +32,31 @@ vec3 foto(sampler2D i,sampler2D d,vec4 c,vec4 g,vec3 f,vec2 s){
  r+=max(H/6.-.3,0.)*vec3(.5,.3,.2)+max(A/6.-.42,0.)*vec3(.10,.17,.24);
  r*=g.x;float l=dot(r,vec3(.3,.59,.11));r=mix(vec3(l),r,g.y);r=mix(r,vec3(l)*vec3(.92,1.,1.03),g.z);
  return r;}
+/* muestra ligera para los cambios de plano */
+vec3 rap(sampler2D i,sampler2D d,vec4 c,vec4 g,vec2 s,float lod){vec2 o=(s-.5)/c.z;o.x*=c.w;vec2 q=c.xy+o;float z=texture2D(d,vec2(q.x,1.-q.y)).r;q-=(z-.4)*(der+o*min(.12,.09*(c.z-1.)));
+ q=clamp(q,.001,.999);vec3 r=textureLod(i,vec2(q.x,1.-q.y),lod).rgb*g.x;float l=dot(r,vec3(.3,.59,.11));return mix(vec3(l),r,g.y);}
+float ruido(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+float sua(float x){return x*x*x*(x*(x*6.-15.)+10.);}
+vec3 cambio(vec2 s){float p=mz,e=sua(p),k=4.*p*(1.-p),gz=h(s*vec2(1600.,900.)+t)-.5;vec3 c=vec3(0.);
+ if(tipo<1.5){ /* 1 barrido: la cámara gira de un plano al siguiente */
+  for(int n=0;n<9;n++){float X=(dir>0.?s.x:1.-s.x)+e+(float(n)-4.+gz)*.022*k;vec2 q=vec2(X<1.?X:X-1.,s.y);if(dir<0.)q.x=1.-q.x;c+=X<1.?rap(b,db,cb,gb,q,k*3.2):rap(a,da,ca,ga,q,k*3.2);}
+  return mix(c/9.,foto(a,da,ca,ga,fa,s),smoothstep(.86,1.,p));}
+ if(tipo<2.5){ /* 2 empuje: atraviesa la imagen */
+  float w=smoothstep(.34,.62,p);vec2 o=s-vec2(.62,.45);for(int n=0;n<9;n++){float j=1.-((float(n)+.5+gz)/9.)*.20*k;c+=mix(rap(b,db,cb,gb,vec2(.62,.45)+o*j/(1.+.9*e),k*2.),rap(a,da,ca,ga,vec2(.62,.45)+o*j*(1.+.35*(1.-e)),k*2.),w);}
+  return mix(c/9.*(1.+.35*k),foto(a,da,ca,ga,fa,s),smoothstep(.86,1.,p));}
+ vec3 A=foto(a,da,ca,ga,vec3(tipo>4.5&&tipo<5.5?(1.-smoothstep(.35,1.,p)):fa.x,fa.yz),s),B=foto(b,db,cb,gb,vec3(tipo>4.5&&tipo<5.5?smoothstep(0.,.55,p):fb.x,fb.yz),s);
+ if(tipo<3.5){ /* 3 colonias: la imagen nueva crece como un cultivo */
+  vec2 q=s*vec2(16.,9.)*.42;float m=9.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=floor(q)+vec2(x,y);vec2 o=g+.5+.42*vec2(h(g)-.5,h(g+7.)-.5)*2.;m=min(m,length(q-o)+h(g+3.)*.55);}
+  m+=(ruido(s*vec2(60.,34.))-.5)*.16+(ruido(s*vec2(190.,107.))-.5)*.07;float f=e*1.75-m;float w=smoothstep(0.,.05,f);
+  return mix(B*(1.-.35*k),A,w)+vec3(1.,.66,.30)*(smoothstep(.10,.0,abs(f-.02))*.75+smoothstep(.0,.35,f)*(1.-smoothstep(.0,.5,f))*.25)*smoothstep(0.,.12,p)*(1.-smoothstep(.8,1.,p));}
+ if(tipo<4.5){ /* 4 fuga de luz */
+  float x=dir>0.?s.x:1.-s.x,f=-.45+1.9*e,j=x-f+.10*sin(s.y*4.+t);float w=smoothstep(.10,-.10,j);
+  return mix(B,A,w)+vec3(1.,.62,.27)*exp(-j*j*16.)*.75*k+vec3(1.,.9,.7)*exp(-j*j*90.)*.45*k;}
+ if(tipo<5.5)return mix(B,A,smoothstep(.36,.64,p))*(1.+.25*k); /* 5 el foco se pierde y vuelve */
+ /* 6 corte eléctrico */
+ float f=floor(t*30.),y=floor(s.y*mix(9.,26.,h(vec2(f,3.))));float z=h(vec2(y,f)),on=step(z,p*1.25-.05);vec2 u=vec2(s.x+(h(vec2(f,y))-.5)*.13*k*step(.45,z),s.y);
+ vec3 N=vec3(rap(a,da,ca,ga,u+vec2(.012*k,0.),0.).r,rap(a,da,ca,ga,u,0.).g,rap(a,da,ca,ga,u-vec2(.012*k,0.),0.).b);
+ return mix(mix(B,N,on),A,smoothstep(.8,1.,p))*(1.+.6*k*step(.8,h(vec2(f,1.))));}
 float mota(vec2 s,float e,float k){vec2 p=s*vec2(16.,9.)*e+vec2(t*.05*k,-t*.03*k+sin(t*.2+e)*.2);vec2 c=floor(p);float n=h(c+e);
  vec2 q=fract(p)-.5-.32*vec2(sin(t*.3+n*40.),cos(t*.23+n*70.));return step(.72,n)*smoothstep(.055,.0,length(q))*(.4+.6*sin(t*.7+n*90.));}
 void main(){vec2 s=v;s.y=1.-s.y;
@@ -39,10 +66,10 @@ void main(){vec2 s=v;s.y=1.-s.y;
   vec2 sa=vec2(s.x+.5*sp*.5,s.y),sb=vec2(s.x-.25,s.y);
   if(s.x<x)c=foto(a,da,ca,ga,fa,sa)*mix(vec3(1.),vec3(1.25,.62,.55),sp);else c=foto(b,db,cb,gb,fb,sb)*vec3(1.05,1.02,.92);
   c+=vec3(1.,.93,.8)*sp*(.9*smoothstep(.0016,0.,abs(s.x-x))+.10*smoothstep(.05,0.,abs(s.x-x)));
- }else{c=foto(a,da,ca,ga,fa,s);
-  if(mz<1.){vec3 p=foto(b,db,cb,gb,fb,s);float l=dot(c,vec3(.33));float m=smoothstep(0.,1.,clamp(mz*1.7-(1.-clamp(l*1.6,0.,1.))*.7,0.,1.));c=mix(p,c,m);}}
+ }else{if(mz<1.&&tipo>.5)c=cambio(s);else c=foto(a,da,ca,ga,fa,s);
+  if(mz<1.&&tipo<.5){vec3 p=foto(b,db,cb,gb,fb,s);float l=dot(c,vec3(.33));float m=smoothstep(0.,1.,clamp(mz*1.7-(1.-clamp(l*1.6,0.,1.))*.7,0.,1.));c=mix(p,c,m);}}
  float l=dot(c,vec3(.3,.59,.11));
- c=mix(c,c*c*(3.-2.*c),.35);c+=vec3(-.012,.004,.010)*(1.-smoothstep(0.,.45,l));c*=mix(vec3(1.),vec3(1.05,1.,.93),smoothstep(.35,.9,l));
+ c=clamp(c,0.,1.);c=mix(c,c*c*(3.-2.*c),.35);c+=vec3(-.012,.004,.010)*(1.-smoothstep(0.,.45,l));c*=mix(vec3(1.),vec3(1.05,1.,.93),smoothstep(.35,.9,l));
  c+=mov*vec3(1.,.86,.66)*(mota(s,1.,1.)*.10+mota(s+.37,1.9,1.6)*.06)*(.25+smoothstep(.04,.5,l));
  float x=lado>0.?1.-s.x:s.x;c*=fl;c*=1.-dk*(1.-smoothstep(.34,.80,x))*.9*(1.-sp);c*=1.-.35*smoothstep(.55,1.,s.y);
  vec2 w=s-.5;c*=1.-smoothstep(.15,.95,dot(w,w)*2.)*.6;c=mix(c,c*vec3(1.5,.62,.55),red);
@@ -53,7 +80,7 @@ class Foto {
   constructor() {
     const { Nt, dt, Tn, Gn, ii, de, C } = M, V4 = () => ({ x: .5, y: .5, z: 1.05, w: 1, set(...q) { [this.x, this.y, this.z, this.w] = q; } });
     this.cache = new Map();
-    const u = this.u = { t: 0, rw: 0, dk: 1, lado: -1, red: 0, fade: 1, mz: 1, sp: 0, fl: 1, mov: CALMA ? 0 : 1 };
+    const u = this.u = { t: 0, rw: 0, dk: 1, lado: -1, red: 0, fade: 1, mz: 1, sp: 0, fl: 1, mov: CALMA ? 0 : 1, tipo: 0, dir: 1 };
     for (const k in u) u[k] = { value: u[k] };
     for (const k of ['a', 'b', 'da', 'db']) u[k] = { value: null };
     for (const k of ['ca', 'cb', 'ga', 'gb']) u[k] = { value: [0, 0, 1, 1] };
@@ -74,27 +101,30 @@ class Foto {
   }
   capa(k, o) {
     const g = IMG[k].g || [1, 1];
-    return { k, c: [...(o.de || o.a || [.5, .5, 1.05])], a: [...(o.a || o.de || [.5, .5, 1.05])], v: o.v ?? .12, w: o.flip ? -1 : 1, g: [g[0] * (o.luz ?? 1), g[1], o.gris || 0, 0], bl: o.blur || 0, blT: o.blur || 0, rk: o.rack && !CALMA ? 1 : 0, fz: 0 };
+    return { k, c: [...(o.de || o.a || [.5, .5, 1.05])], a: [...(o.a || o.de || [.5, .5, 1.05])], v: (o.v ?? .12) * 1.7, w: o.flip ? -1 : 1, g: [g[0] * (o.luz ?? 1), g[1], o.gris || 0, 0], bl: o.blur || 0, blT: o.blur || 0, rk: o.rack && !CALMA ? 1 : 0, fz: 0 };
   }
-  muestra(k, o = {}) {
-    const misma = this.act && this.act.k === k && this.act.w === (o.flip ? -1 : 1) && !this.spT;
-    if (misma && !o.corte) { const n = this.capa(k, o); this.act.a = n.a; this.act.v = n.v; this.act.blT = n.blT; this.act.g = n.g; if (o.de) { this.ant = { ...this.act, c: [...this.act.c], a: [...this.act.a] }; this.act.c = n.c; this.act.bl = n.bl; this.act.rk = n.rk; this.u.mz.value = o.tr === 'corte' || CALMA ? 1 : 0; } }
-    else { this.ant = this.act; this.act = this.capa(k, o); this.u.mz.value = !this.ant || o.tr === 'corte' || CALMA ? 1 : 0; if (this.u.mz.value === 1) this.salto = 1; }
-    this.dkT = o.osc ?? 1; this.redT = o.rojo || 0; this.u.lado.value = o.der ? 1 : -1; this.spT = 0; this.u.sp.value = 0; this.vel = o.tr === 'lento' ? .55 : 1.15;
-    if (this.salto) { this.u.dk.value = this.dkT; this.u.red.value = this.redT; this.salto = 0; }
+  /* tr: tipo de cambio de plano; 0 = sin animación */
+  muestra(k, o = {}, tr = 'funde') {
+    const N = { funde: [0, 1], barrido: [1, .8], empuje: [2, .85], colonia: [3, 1.7], luz: [4, 1.25], foco: [5, 1.3], corte: [6, .5] }, [tipo, seg] = N[tr] || [0, 1];
+    this.ant = this.act && { ...this.act, c: [...this.act.c], a: [...this.act.a] }; this.act = this.capa(k, o);
+    const ya = !this.ant || !tr || CALMA; this.u.mz.value = ya ? 1 : 0; this.vel = 1 / seg; this.u.tipo.value = tipo; this.u.dir.value = o.der ? -1 : 1;
+    this.dkT = o.osc ?? 1; this.redT = o.rojo || 0; this.u.lado.value = o.der ? 1 : -1; this.spT = 0; this.u.sp.value = 0;
+    if (ya) { this.u.dk.value = this.dkT; this.u.red.value = this.redT; }
   }
+  /* cada avance empuja un poco la cámara */
+  late() { if (!this.act || CALMA) return; const c = this.act; c.a[2] *= 1.035; c.v = Math.max(c.v, .5); }
   parte(on, k, o, ya) { if (on && !this.spT) { this.ant = this.capa(k, o); this.u.mz.value = 1; } this.spT = on ? 1 : 0; if (ya || CALMA) this.u.sp.value = this.spT; }
-  corte(c) { if (!this.act || !c) return; this.act.c = [...c]; this.act.a = [c[0], c[1], c[2] * 1.06]; this.act.v = .1; this.u.mz.value = 1; }
+  corte(c) { if (!this.act || !c) return; this.muestra(this.act.k, { de: [c[0], c[1], c[2] * .94], a: [c[0], c[1], c[2] * 1.06], v: .2 }, 'empuje'); return; this.act.c = [...c]; this.act.a = [c[0], c[1], c[2] * 1.06]; this.act.v = .25; }
   update(d, t) {
     const u = this.u, q = CALMA; u.t.value = t % 100;
     u.red.value += (this.redT * (q ? .8 : .6 + .4 * Math.sin(t * 3.6)) - u.red.value) * Math.min(1, d * 4);
     u.dk.value += (this.dkT - u.dk.value) * suave(d, 2.2); u.mz.value = Math.min(1, u.mz.value + d * this.vel); u.sp.value += (this.spT - u.sp.value) * suave(d, 2.6); if (u.sp.value < .003) u.sp.value = 0;
     const p = this.act.k === 'pasillo' && !q ? Math.max(0, Math.sin(t * .9) * Math.sin(t * 2.3) - .72) * 1.6 : 0; u.fl.value += (1 - p - u.fl.value) * Math.min(1, d * 14);
-    u.der.value.set(q ? 0 : .0075 * Math.sin(t * .31), q ? 0 : .004 * Math.cos(t * .23));
+    u.der.value.set(q ? 0 : .013 * Math.sin(t * .42), q ? 0 : .006 * Math.cos(t * .33));
     const pon = (c, S) => {
       const s = q ? 1 : suave(d, c.v * 1.6); for (let i = 0; i < 3; i++) c.c[i] += (c.a[i] - c.c[i]) * s;
       c.bl += (c.blT - c.bl) * suave(d, 2.6); c.rk += (0 - c.rk) * suave(d, 1.3); if (c.rk < .02) c.rk = 0;
-      const o = q ? 0 : .0026 / c.c[2], z = Math.max(1.035, c.c[2] + (q ? 0 : .006 * Math.sin(t * .16))), m = .5 / z + .004;
+      if (!q) c.a[2] += .0035 * d; const o = q ? 0 : .0042 / c.c[2], z = Math.max(1.035, c.c[2] + (q ? 0 : .006 * Math.sin(t * .16))), m = .5 / z + .004;
       const mx = this.spT ? .25 / z + .004 : m, x = Math.min(1 - mx, Math.max(mx, c.c[0] + o * (Math.sin(t * .53) + .6 * Math.sin(t * .91 + 1)))), y = Math.min(1 - m, Math.max(m, c.c[1] + o * (Math.cos(t * .47) + .5 * Math.sin(t * 1.13))));
       const T = this.tex(c.k); u[S].value = T.i; u['d' + S].value = T.d; u['c' + S].value = [x, y, z, c.w]; u['g' + S].value = c.g; u['f' + S].value.set(c.bl, c.rk, c.fz);
     };
@@ -138,9 +168,9 @@ let ini = +lee('ua-ini') || 0; if (Date.now() - ini > 3 * 36e5) ini = 0;
 const real = () => ini ? (Date.now() - ini) / 1000 : 0;
 
 /* ---------- fondo ---------- */
-function pintaFondo(b) {
-  if (b.m) { if (micro) { micro.set(b.m, b.o || {}); micro.view(b.v[0], b.v[1], plano !== 'micro' ? [b.v[0][0] + 3, b.v[0][1] + 9, b.v[0][2] + 12] : null); micro.nivel = b.nivel || 0; } plano = 'micro'; }
-  else { plano = 'foto'; foto && foto.muestra(b.k, b); }
+function pintaFondo(b, tr) {
+  if (b.m) { if (micro) { micro.set(b.m, b.o || {}); micro.view(b.v[0], b.v[1], [b.v[0][0] + 4, b.v[0][1] + 10, b.v[0][2] + 14]); micro.nivel = b.nivel || 0; } plano = 'micro'; }
+  else { foto && foto.muestra(b.k, b, plano === 'micro' ? 0 : tr); plano = 'foto'; }
   stage.classList.toggle('mic', plano === 'micro'); stage.classList.toggle('mder', plano === 'micro' && !!b.der);
 }
 function fondo2d(b, b2) {
@@ -150,13 +180,23 @@ function fondo2d(b, b2) {
   const g = x.createLinearGradient(b.der ? 1600 : 0, 0, b.der ? 0 : 1600, 0), o = b2 ? .3 : b.m ? .85 : .92 * (b.osc ?? 1); g.addColorStop(0, `rgba(5,8,7,${o})`); g.addColorStop(.4, `rgba(5,8,7,${o * .85})`); g.addColorStop(.8, 'rgba(5,8,7,0)'); x.fillStyle = g; x.fillRect(0, 0, 1600, 900);
 }
 let bgAct = null;
-function fondo(b, ya) {
-  bgAct = b;
-  if (!rend) { plano = b.m ? 'micro' : 'foto'; fondo2d(b); return; }
-  const cambia = (b.m ? 'micro' : 'foto') !== plano || b.tr === 'negro';
-  if (cambia && !ya) { pend = b; opsT = 0; } else { pend = null; opsT = 1; pintaFondo(b); }
+/* elige el cambio de plano según lo que cuenta la pantalla */
+function plan(b, e) {
+  if (b.tr) return b.tr; if (e.bg2 && b === e.bg2[1]) return 'empuje'; if (e.portada) return 'colonia'; if (e.idea) return 'foco'; if (e.rebob) return 'corte';
+  if (e.voto || e.preg) return 'barrido'; return ['amanecer', 'sobre', 'blister', 'escudo', 'petri'].includes(b.k) ? 'luz' : 'empuje';
 }
-function aFijo(motivo) { if (!rend) return; console.warn('Modo fijo:', motivo); rend = null; foto = micro = null; cv.style.display = 'none'; cv2.style.display = 'block'; const e = ESC[i]; fondo2d(e.bg, e.parte && n >= e.parte[0] ? { k: e.parte[1], ...e.parte[2] } : null); aviso('Modo fijo: la clase sigue igual, sin movimiento'); }
+/* congela el último fotograma encima y lo retira con una animación: sirve para entrar y salir del microscopio y para el modo fijo */
+function tapa(de, clase) { if (CALMA) return; const x = velo.getContext('2d'); x.clearRect(0, 0, 1600, 900); x.drawImage(de, 0, 0, 1600, 900); velo.className = ''; void velo.offsetWidth; velo.className = clase; }
+velo.addEventListener('animationend', () => { velo.className = ''; });
+let trP = 'funde';
+function fondo(b, ya) {
+  bgAct = b; const tr = ya ? 0 : plan(b, ESC[i]);
+  if (!rend) { if (tr) tapa(cv2, b.m ? 'inmersion' : plano === 'micro' ? 'emersion' : tr); plano = b.m ? 'micro' : 'foto'; fondo2d(b); cv2.className = ''; void cv2.offsetWidth; cv2.className = 'deriva'; stage.classList.toggle('mic', false); return; }
+  if (ya) { pend = null; opsT = 1; velo.className = ''; return pintaFondo(b, 0); }
+  const micr = b.m || plano === 'micro'; pend = b; trP = tr; opsT = !micr && tr === 'negro' ? 0 : 1;
+  if (b.m || plano === 'micro') Son.soplo(.8, b.m ? 300 : 1600, b.m ? 1800 : 260, .16); else if (tr === 'barrido' || tr === 'empuje') Son.soplo(.6, 500, 2200, .10);
+}
+function aFijo(motivo) { if (!rend) return; console.warn('Modo fijo:', motivo); rend = null; foto = micro = null; cv.style.display = 'none'; cv2.style.display = 'block'; const e = ESC[i]; fondo2d(e.bg, e.parte && n >= e.parte[0] ? { k: e.parte[1], ...e.parte[2] } : null); aviso('Modo ligero'); }
 
 let t0 = performance.now(), prev = t0;
 function bucle(ahora) {
@@ -164,14 +204,16 @@ function bucle(ahora) {
   if (!rend || document.hidden || ahora - prev < 14) return;
   const ms = ahora - prev; prev = ahora; const d = Math.min(.1, ms / 1000), dl = Math.min(.6, ms / 1000), t = (ahora - t0) / 1000;
   ops += (opsT - ops) * suave(dl, opsT ? 4 : 11);
-  if (pend && ops < .06) { pintaFondo(pend); pend = null; opsT = 1; }
+  if (pend && opsT && !pend.m && plano === 'foto') { pintaFondo(pend, trP); pend = null; }
+  else if (pend && !opsT && ops < .06) { pintaFondo(pend, 0); pend = null; opsT = 1; }
+  else if (pend && opsT) { const m = pend.m, mm = plano === 'micro' && m; plano === 'micro' ? post.render(rend, micro, t) : (foto.u.fade.value = 1, rend.render(foto.escena, foto.cam)); tapa(cv, mm ? 'empuje' : m ? 'inmersion' : 'emersion'); pintaFondo(pend, 0); pend = null; }
   if (plano === 'micro') {
     cv.style.opacity = ops; micro.update(d, t);
     const nv = micro.nivel || 0, f = micro.scene.fog.color, R = [[.071, .11, .035], [.16, .05, .03], [.24, .035, .028]][nv > 1 ? 2 : nv] || [.02, .02, .02];
     if (nv) { f.r += (R[0] - f.r) * suave(d, 1.2); f.g += (R[1] - f.g) * suave(d, 1.2); f.b += (R[2] - f.b) * suave(d, 1.2); } else f.copy(micro.fog0);
     micro.scene.background.copy(nv ? f : micro.bg0); post.render(rend, micro, t);
   } else { cv.style.opacity = 1; foto.u.fade.value = ops; foto.update(dl, t); rend.render(foto.escena, foto.cam); }
-  if (++cuadros > 40 && !FIJA) { lento += ((ms > 45 ? 1 : 0) - lento) * .03; if (lento > .7) { lento = 0; cuadros = 0; if (res > .5) talla(res - .2); else aFijo('equipo lento'); } }
+  if (++cuadros > 40 && !FIJA) { lento += ((ms > 70 ? 1 : 0) - lento) * .02; if (lento > .8) { lento = 0; cuadros = 0; if (res > .4) talla(res - .2); else aFijo('equipo lento'); } }
 }
 const talla = r => { res = r; if (rend) { rend.setPixelRatio(r); post.talla(1600 * r, 900 * r); } };
 
@@ -181,7 +223,7 @@ let barAnt = null;
 function barra(v, mal, titulo, mov) {
   hud.classList.toggle('mal', !!mal); $('#hud .hl b').textContent = titulo || (mal ? 'Si lo hacemos mal' : 'Si lo hacemos bien');
   $$('#cells .c').forEach((c, k) => { const s = Math.min(3, v[k]), sube = barAnt && s > barAnt[k]; $('u', c).style.width = [4, 34, 66, 100][s] + '%'; c.classList.toggle('R', s >= 3); $('s', c).textContent = s >= 3 ? 'R' : 'S'; c.classList.toggle('up', !!(mov && sube)); if (mov && sube) luego(3500, () => c.classList.remove('up')); });
-  if (mov && mal) Son.golpe(); barAnt = v.slice();
+  if (mov && mal) { Son.golpe(); tiembla(); } barAnt = v.slice();
 }
 function habla(txt, seg) { sub.innerHTML = `<span>${('«' + txt + '»').split(' ').map((p, k) => `<i style="animation-delay:${CALMA ? 0 : k * .1}s">${p}</i>`).join(' ')}</span>`; sub.classList.add('on'); }
 function aviso(m) { const a = $('#aviso'); a.textContent = m; a.classList.add('on'); clearTimeout(aviso.t); aviso.t = setTimeout(() => a.classList.remove('on'), 2200); }
@@ -189,23 +231,42 @@ function aviso(m) { const a = $('#aviso'); a.textContent = m; a.classList.add('o
 function construye(e) {
   if (e.voto) {
     const L = Object.keys(e.o);
-    return `<div class="col vote ${e.debate ? 'deb' : ''}"><h2>${e.voto}</h2><div class="opts">${L.map((l, k) => { const w = e.w ? e.w[k] : '', c = l === e.g ? 'bien' : w[0] === '~' ? 'casi' : 'mal'; return `<div class="opt ${c}" style="--d:${c === 'bien' ? .7 : .12 * k}s"><b>${l}</b><span>${e.o[l]}${w ? `<small>${w.replace('~', '')}</small>` : ''}</span><em>${{ bien: '✓', casi: '~', mal: '✕' }[c]}</em></div>`; }).join('')}</div>
+    return `<div class="col vote ${e.debate ? 'deb' : ''}"><h2>${e.voto}</h2><div class="opts">${L.map((l, k) => { const w = e.w ? e.w[k] : '', c = l === e.g ? 'bien' : w[0] === '~' ? 'casi' : 'mal'; return `<div class="opt ${c}" style="--d:${c === 'bien' ? .7 : .12 * k}s;--k:${k}"><b>${l}</b><span>${e.o[l]}${w ? `<small>${w.replace('~', '')}</small>` : ''}</span><em>${{ bien: '✓', casi: '~', mal: '✕' }[c]}</em></div>`; }).join('')}</div>
     <div class="hands"><span></span><i></i></div>${e.vivo ? '<div class="vit live"><div class="bad"><b id="lv0">104/62</b>mmHg ↓</div><div class="bad"><b id="lv1">118</b>lpm ↑</div><div class="bad"><b id="lv2">2,8</b>lactato, mmol/l ↑</div></div>' : ''}</div>`;
   }
-  if (e.preg) return `<div class="ask"><h2>¿Qué le preguntaríais?</h2><p class="sm">Decidlo en voz alta. Tres respuestas lo deciden.</p>${e.preg.map(q => `<div class="q"><span>${q[0]}</span>${q[2] ? `<small>${q[2]}</small>` : ''}</div>`).join('')}</div>`;
+  if (e.preg) return `<div class="ask"><h2>¿Qué le preguntaríais?</h2><p class="sm">Decidlo en voz alta. Tres respuestas lo deciden.</p>${e.preg.map(q => `<div class="q" style="--k:${e.preg.indexOf(q)}"><span>${q[0]}</span>${q[2] ? `<small>${q[2]}</small>` : ''}</div>`).join('')}</div>`;
   return typeof e.html === 'function' ? e.html() : e.html;
 }
+/* trocea los titulares: letras en los nombres, palabras en el resto */
+function trocea(h, letras) {
+  let k = 0; const anda = nodo => { for (const c of [...nodo.childNodes]) { if (c.nodeType === 1) { if (c.tagName !== 'BR') anda(c); continue; } if (c.nodeType !== 3) continue; const f = document.createDocumentFragment();
+    c.textContent.split(/( +)/).forEach(w => { if (!w) return; if (/^ +$/.test(w)) return f.append(' '); const p = document.createElement('span'); p.className = 'pal'; (letras ? [...w] : [w]).forEach(q => { const s = document.createElement('span'); s.textContent = q; s.style.setProperty('--i', k++); p.append(s); }); f.append(p); }); c.replaceWith(f); } };
+  h.classList.add(letras ? 'let' : 'pals'); anda(h);
+}
+/* los números corren desde un valor de partida (data-cu) hasta el que está escrito */
+let cuentas = [];
+const cierraCuentas = () => { cuentas.forEach(c => { cancelAnimationFrame(c.r); c.el.textContent = c.fin; }); cuentas = []; };
+function cuenta(el, ms = 1100, espera = 250) {
+  if (CALMA) return; const fin = el.textContent, N = /\d+(?:,\d+)?/g, de = el.dataset.cu.match(N).map(x => +x.replace(',', '.')), c = { el, fin }, t0 = performance.now() + espera; el.textContent = el.dataset.cu; cuentas.push(c);
+  const f = () => { const p = Math.min(1, Math.max(0, (performance.now() - t0) / ms)), s = 1 - Math.pow(1 - p, 3); let k = 0; el.textContent = p >= 1 ? fin : fin.replace(N, m => { const a = +m.replace(',', '.'), v = de[k] + (a - de[k]) * s; k++; return v.toFixed((m.split(',')[1] || '').length).replace('.', ','); }); if (p < 1) c.r = requestAnimationFrame(f); }; f();
+}
+/* el mes gira hasta el del paciente */
+const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+function giraMes(w) { const z = MESES.indexOf(w.textContent); if (z < 0 || CALMA) return; for (let k = 5; k >= 0; k--) { const m = MESES[(z - k + 12) % 12]; luego((5 - k) * 110, () => { w.textContent = m; }); } }
+stage.addEventListener('animationend', ev => { if (ev.target === stage) stage.classList.remove('temblor'); });
+const tiembla = () => { if (CALMA) return; stage.classList.remove('temblor'); void stage.offsetWidth; stage.classList.add('temblor'); };
 function vivas() {
   const a = performance.now(); clearInterval(vivo);
   vivo = setInterval(() => { const s = Math.min(1, (performance.now() - a) / 80000), q = $('#lv0'); if (!q) return clearInterval(vivo); q.textContent = Math.round(104 - 28 * s) + '/' + Math.round(62 - 16 * s); $('#lv1').textContent = Math.round(118 + 18 * s); $('#lv2').textContent = (2.8 + 2.2 * s).toFixed(1).replace('.', ','); }, 900);
 }
-function antibiograma(sel, serie, mov) { $$(sel + ' .abg i', ui).forEach((c, k) => { const f = () => { c.className = serie[k] ? 'R' : 'S'; c.textContent = serie[k] ? 'R' : 'S'; }; if (mov && !CALMA) luego(300 + k * 330, () => { f(); serie[k] ? Son.golpe() : Son.bien(); }); else f(); }); }
+function antibiograma(sel, serie, mov) { $$(sel + ' .abg i', ui).forEach((c, k) => { const f = () => { c.className = serie[k] ? 'R' : 'S'; c.textContent = serie[k] ? 'R' : 'S'; }; if (mov && !CALMA) luego(300 + k * 330, () => { f(); serie[k] ? (Son.golpe(), tiembla()) : Son.bien(); }); else f(); }); }
 
 /* deja la pantalla exactamente en (i, n); adelante=1 anima lo que acaba de ocurrir */
 function estado(adelante) {
-  const e = ESC[i]; limpia(); const fin = n === pasos(e) - 1;
+  const e = ESC[i]; limpia(); cierraCuentas(); const fin = n === pasos(e) - 1;
   sub.classList.remove('on'); $$('.st', ui).forEach(s => s.classList.toggle('on', +s.dataset.n <= n)); $$('[data-de]', ui).forEach(s => s.classList.toggle('ya', +s.dataset.de <= n));
   stage.classList.toggle('solo', e.solo === n); ui.dataset.n = n;
+  if (adelante) { $$('[data-cu]', ui).filter(x => { const s = x.closest('.st'); return s ? +s.dataset.n === n : (+(x.dataset.en || 0)) === n; }).forEach(x => cuenta(x)); if (n && rend && plano === 'foto' && !pend && !e.bg2) foto.late(); }
   if (e.voto) {
     const ver = !!e.g && fin, deb = !!e.debate && n === 1; $('.vote', ui).classList.toggle('ver', ver);
     const h = $('.hands', ui); h.classList.toggle('no', ver); $('span', h).textContent = deb ? 'Convenced a quien tenéis al lado. Un minuto.' : 'Manos arriba'; h.classList.remove('corre'); void h.offsetWidth; h.style.setProperty('--seg', deb ? '60s' : '20s'); if (!ver) h.classList.add('corre');
@@ -219,17 +280,17 @@ function estado(adelante) {
   const ant = ESC[salta(i, -1)], bar = !!(e.bar || e.mal || e.rebob || (ant && ant.mal && !e.sinbar)); hud.classList.toggle('on', bar); stage.classList.toggle('lleno', !bar);
   if (e.mal) { const en = e.malEn ?? 1; n >= en ? barra(BARRA[e.mal], 1, '', adelante && n === en) : (barra(BARRA[0], 0)); }
   else if (e.bar) { const b = [].concat(e.bar)[Math.min(n, [].concat(e.bar).length - 1)]; barra(BARRA[b] || BARRA[0], b > 0); } else if (bar && !e.rebob) barra(BARRA[0], 0);
-  if (e.mic) { const p = Object.keys(e.mic).map(Number).filter(k => k <= n).pop(); if (p !== undefined) { const f = e.mic[p], hz = () => micro && (f.set && micro.set(f.set, { keep: 1 }), f.v && micro.view(...f.v), f.dosis && micro.shot()); pend ? luego(700, hz) : hz(); if (!rend && f.set) fondo2d({ m: f.set, v: f.v }); } }
+  if (e.mic) { const p = Object.keys(e.mic).map(Number).filter(k => k <= n).pop(); if (p !== undefined) { const f = e.mic[p], hz = () => micro && (f.set && micro.set(f.set, { keep: 1 }), f.v && micro.view(...f.v), f.dosis && micro.shot()); pend ? luego(120, hz) : hz(); if (!rend && f.set) fondo2d({ m: f.set, v: f.v }); } }
   if (e.parte) { const on = n >= e.parte[0], neg = $('.negro', ui); if (rend) { if (on && adelante && n === e.parte[0] && !CALMA) { Son.soplo(1, 200, 2400, .25); neg && neg.classList.add('on'); luego(900, () => Son.callar(1)); luego(1000, () => foto && foto.parte(1, e.parte[1], e.parte[2], 1)); luego(1900, () => { neg && neg.classList.remove('on'); Son.callar(0); Son.bien(); }); } else { neg && neg.classList.remove('on'); foto.parte(on, e.parte[1], e.parte[2], !adelante); } } else fondo2d(e.bg, on ? { k: e.parte[1], ...e.parte[2] } : null); }
-  if (e.bg2) { const b = n >= e.bg2[0] ? e.bg2[1] : e.bg; if (b !== bgAct) fondo(b, 1); }
+  if (e.bg2) { const b = n >= e.bg2[0] ? e.bg2[1] : e.bg; if (b !== bgAct) fondo(b, !adelante); }
   if (e.rebob) rebobina(adelante);
   if (e.al) e.al(n, { ui, luego, CALMA });
   Son.pulso(e.ppm || 0); notas();
 }
 function entra(d = 1, alFinal = false) {
   const e = ESC[i]; n = alFinal ? pasos(e) - 1 : 0; ultimo = performance.now();
-  if (foto) foto.u.rw.value = 0; stage.classList.toggle('cine', !!e.cine); ui.className = (e.bg.der ? 'der ' : '') + (e.cls || '');
-  ui.innerHTML = construye(e).replace(/(\d) (%|g|mg|h|mm|días|meses|años|horas|semanas|minutos)(?![\wáéíóú])/g, '$1\u00a0$2'); fondo(e.bg, d === 0); void ui.offsetWidth; estado(d > 0 && !alFinal);
+  if (foto) foto.u.rw.value = 0; stage.classList.toggle('cine', !!e.cine); ui.className = (e.bg.der ? 'der ' : '') + (e.cls || '') + (e.mal ? ' amenaza' : '') + (d > 0 && !alFinal ? '' : ' quieto'); stage.classList.toggle('medio', !!e.idea);
+  ui.innerHTML = construye(e).replace(/(\d) (%|g|mg|h|mm|días|meses|años|horas|semanas|minutos)(?![\wáéíóú])/g, '$1\u00a0$2'); $$('h1', ui).forEach(h => trocea(h, 1)); $$('h2', ui).forEach(h => trocea(h, h.classList.contains('queda'))); fondo(e.bg, d <= 0);  void ui.offsetWidth; estado(d > 0 && !alFinal); if (d > 0 && e.cine) { const w = $('.cap .who', ui); w && giraMes(w); }
   try { history.replaceState(null, '', location.pathname + location.search + '#' + i); } catch {}
   const s = ESC[salta(i, 1)]; if (rend && foto && s && !s.bg.m) setTimeout(() => foto && rend && rend.initTexture && rend.initTexture(foto.tex(s.bg.k).i), 900);
 }
@@ -260,7 +321,7 @@ const apaga = f => { const on = stage.classList.toggle('apagado', f === 0 ? fals
 const ayuda = f => $('#help').classList.toggle('on', f === 0 ? false : undefined);
 const pantalla = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => {});
 let num = '', numT;
-$('#help').innerHTML = `<h2>Mandos</h2>${[['▶ del puntero, espacio', 'Avanzar'], ['◀ del puntero', 'Volver un paso, sin repetir animaciones'], ['P', 'Ventana del ponente: notas, siguiente pantalla y reloj'], ['T', 'Reloj en esta pantalla'], ['E', 'Modo ampliado: añade las pantallas opcionales'], ['S', 'Saltar al resumen de este bloque'], ['Número e Intro', 'Ir a esa pantalla'], ['B o punto', 'Pantalla en negro'], ['M', 'Sonido'], ['F o F5', 'Pantalla completa'], ['Q', 'Modo fijo, para equipos lentos'], ['Mayús + R', 'Empezar de nuevo y poner el reloj a cero'], ['H', 'Mostrar u ocultar esta ayuda']].map(([a, b]) => `<div><kbd>${a}</kbd><span>${b}</span></div>`).join('')}`;
+$('#help').innerHTML = `<h2>Mandos</h2>${[['▶ del puntero, espacio', 'Avanzar'], ['◀ del puntero', 'Volver un paso, sin repetir animaciones'], ['P', 'Ventana del ponente: notas, siguiente pantalla y reloj'], ['T', 'Reloj en esta pantalla'], ['E', 'Modo ampliado: añade las pantallas opcionales'], ['S', 'Saltar al resumen de este bloque'], ['Número e Intro', 'Ir a esa pantalla'], ['B o punto', 'Pantalla en negro'], ['M', 'Sonido'], ['F o F5', 'Pantalla completa'], ['Q', 'Modo fijo, para equipos lentos'], ['A', 'Quitar o poner el movimiento'], ['Mayús + R', 'Empezar de nuevo y poner el reloj a cero'], ['H', 'Mostrar u ocultar esta ayuda']].map(([a, b]) => `<div><kbd>${a}</kbd><span>${b}</span></div>`).join('')}`;
 function tecla(ev) {
   const k = ev.key; if (ev.ctrlKey || ev.metaKey || ev.altKey) return; const c = k.toLowerCase();
   if (k === 'F5' || c === 'f') { ev.preventDefault(); return pantalla(); } if (ev.repeat) return ev.preventDefault();
@@ -271,6 +332,7 @@ function tecla(ev) {
   if (c === 'b' || c === '.') return apaga(); if (c === 'h' || c === '?') return ayuda(); if (k === 'Escape') { ayuda(0); return apaga(0); }
   if (c === 't') return $('#clock').classList.toggle('on'); if (c === 'm') return Son.activa(); if (c === 'p') return ponente();
   if (c === 'q') return aFijo('a petición');
+  if (c === 'a') { guarda('ua-calma', CALMA ? null : '1'); return location.reload(); }
   if (c === 'e') { extra = !extra; guarda('ua-extra', extra ? '1' : null); aviso((extra ? 'Modo ampliado: ' : 'Modo de 50 minutos: ') + mmss(previsto(ESC.length)) + ' previstos'); return notas(); }
   if (c === 's') { const q = ESC.findIndex((s, j) => j > i && s.b === ESC[i].b && s.idea); return q > 0 ? ir(q) : aviso('Este bloque no tiene resumen'); }
   if (k === 'Home') return ir(0); if (k === 'End') return ir(ESC.length - 1);
@@ -307,6 +369,6 @@ const vela = () => navigator.wakeLock?.request('screen').catch(() => {}); docume
   if (!rend) { cv.style.display = 'none'; cv2.style.display = 'block'; }
   const h = parseInt(location.hash.slice(1)); if (h > 0 && ESC[h]) i = h;
   window.__app = { S: ESC, ir, talla, pasos, visible, previsto, avanza, vuelve, aFijo, foto: () => foto, micro: () => micro, rend: () => rend, get i() { return i; }, get n() { return n; }, set extra(v) { extra = v; }, get extra() { return extra; } };
-  entra(0); requestAnimationFrame(bucle); document.body.dataset.ready = 1;
+  entra(1); if (PIDE && !CALMA) aviso('Vuestro sistema pide menos movimiento: la tecla A lo quita'); requestAnimationFrame(bucle); document.body.dataset.ready = 1;
 })();
 })();

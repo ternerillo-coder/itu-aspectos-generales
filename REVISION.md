@@ -16,6 +16,7 @@ Cuatro revisores independientes (clínico, docente, visual y técnico) atacaron 
 | Clínico | Fosfomicina aparecía como única respuesta | Tres opciones de primera línea y el ensayo que las compara |
 | Visual | Mismo encuadre y mismo zoom por paciente | Planos distintos, contraplanos, cortes, cambios de foco y profundidad 2.5D |
 | Visual | Las escenas «¿Y si…?» eran casi iguales | La invasión crece y vira a rojo de un paciente al siguiente |
+| Visual | La primera versión revisada perdió transiciones y entradas de texto | Seis cambios de plano según lo que se cuenta, inmersión en el microscopio, titulares animados y cifras que corren |
 | Visual | Texto de 17-21 px en la barra de resistencias | Texto principal de 28 px o más; en la barra, 25-26 px. Las R llevan trama, no solo color |
 | Técnico | Pantalla en blanco si fallaba la tarjeta gráfica | Pasa sola a modo fijo con fotogramas |
 | Técnico | Doble clic saltaba dos pasos, volver dejaba restos y R reiniciaba sin avisar | Filtro de 320 ms, estado reproducible en cada paso y Mayús + R |
