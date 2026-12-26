@@ -149,7 +149,15 @@ tr.hit td{animation:entrap .7s backwards var(--sua)}tr:nth-child(1) td{animation
 #hud .c.up{animation:sacude .5s}@keyframes sacude{25%{transform:translateY(-9px) scale(1.07)}60%{transform:translateY(3px)}}
 #sub i{animation:w .4s forwards}@keyframes w{from{transform:translateY(12px);filter:blur(5px)}to{opacity:1;transform:none;filter:none}}#sub i{display:inline-block}
 
+/* vacuna, profilaxis y gérmenes */
+.vac{margin-top:26px}.vac small{display:block;font-size:29px;color:#cfcabd;margin-bottom:12px}.vac div{display:grid;grid-template-columns:150px 1fr 130px;align-items:center;gap:18px;font-size:34px;font-weight:600;margin-top:12px}.vac i,.gem i{display:block;height:44px;width:var(--w);background:#7f918b;border-radius:3px;transform-origin:0 50%}.vac .si i{background:var(--b,#58d3bd)}.vac b{font-size:50px;font-weight:760}
+.st.on .vac i,.gem .st.on i{animation:crece 1.2s calc(var(--z,0)*110ms + .25s) backwards cubic-bezier(.16,.9,.2,1)}@keyframes crece{from{transform:scaleX(0)}}
+.gem{display:grid;grid-template-columns:1fr 1fr;gap:70px;margin-top:24px}.gem h3{margin:0 0 12px;font-size:36px;font-weight:660;color:var(--a)}.gem .st>div{display:grid;grid-template-columns:240px 1fr 92px;align-items:center;gap:16px;font-size:31px;margin-top:9px}.gem i i,.gem span i{display:inline;height:auto;width:auto;background:none;animation:none!important}.gem .st>div>i{height:36px}.gem .b1>i{background:#f2b45a}.gem .b2>i{background:#ff6a45}.gem b{font-weight:720;text-align:right}
+.prof{width:100%;margin-top:16px;font-size:32px}.prof th{font-size:28px;font-weight:600;color:var(--a);text-align:right;padding:0 0 8px}.prof td{padding:9px 0}
+.col p.no b{color:#ff8a68;background:none}
+.pis .st{grid-template-columns:400px 1fr;align-items:baseline;padding:16px 0}.pis em{font-style:normal;color:var(--a);font-weight:700;font-size:37px}.pis span{font-weight:520;font-size:34px}
+
 /* al volver atrás, las entradas aparecen ya terminadas */
-.quieto :is(.pal>span,.who,.edad,p,p b,td,.opt,.q,.abg div,.jars i,.cla>div,.eco,.vit div,.clim b,.hands,.ev,.tracto path:not(.al)),.quieto :is(.ev,.lad .st)::before{animation:none!important}
+.quieto :is(.vac i,.gem i,.pal>span,.who,.edad,p,p b,td,.opt,.q,.abg div,.jars i,.cla>div,.eco,.vit div,.clim b,.hands,.ev,.tracto path:not(.al)),.quieto :is(.ev,.lad .st)::before{animation:none!important}
 /* sin movimiento, a petición */
 .calma *,.calma *::before,.calma *::after{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01s!important;transition-delay:0s!important}.calma .hands.corre i{animation-duration:var(--seg)!important}
