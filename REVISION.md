@@ -6,7 +6,7 @@ Cuatro revisores independientes (clínico, docente, visual y técnico) atacaron 
 
 | Área | Problema en el original | Cambio |
 |---|---|---|
-| Docente | Duraba unos 56 min, aunque el reloj interno marcaba 50 | 47,3 min previstos en 69 pantallas. Otras 15 son opcionales (tecla E) |
+| Docente | Duraba unos 56 min, aunque el reloj interno marcaba 50 | 47,5 min previstos en 69 pantallas. Otras 15 son opcionales (tecla E) |
 | Docente | 10 de las 14 claves eran la B | Recorrido normal: 3 A, 3 B y 4 C |
 | Docente | Sin objetivos, sin debate y sin medida final | Cinco objetivos, dos debates por parejas y un caso de transferencia (Rosa) |
 | Docente | Localizada o sistémica se explicaba en el minuto 33 | Se explica en la apertura, con esquema, y se repasa tras Carlos |
@@ -58,3 +58,15 @@ Cuatro revisores independientes (clínico, docente, visual y técnico) atacaron 
 Para dar cabida a esto pasan a opcionales (tecla E): bacteriuria por grupos, incidencia en la infancia y la pantalla de *S. aureus*, cuya idea queda recogida en «El germen también da pistas». También cuatro que repetían ideas: antibiótico seis meses, desescalar (pasa a la nota del ponente), repaso «En voz alta» y la foto de la sonda por dentro.
 
 La infografía aportada (Gemini) no se ha incrustado. No trata de gérmenes, presenta la MV140 sin su grado débil y afirma que la D-manosa «no está recomendada» en la cistitis aguda, algo que no se ha encontrado en la EAU 2026. Tampoco se ha encontrado en ella el trasplante de microbiota fecal.
+
+## Segunda ronda adversarial
+
+| Hueco encontrado | Cambio | Fuente |
+|---|---|---|
+| No se decía que la cistitis puede tratarse sin antibiótico | En la pauta de Lucía, con beneficio y riesgo | EAU 2026, fuerte (no geriátricas). Gágyor, BMJ 2015, doi 10.1136/bmj.h6544. Vik, PLoS Med 2018, doi 10.1371/journal.pmed.1002569, concluye en contra como tratamiento inicial |
+| Anciana confusa con orina positiva: solo estaba en la nota | En la pantalla de Carmen | IDSA 2019, doi 10.1093/cid/ciy1121, fuerte con evidencia muy baja. Recomendación leída en extractos |
+| Pielonefritis sin mencionar la imagen | «Siempre urocultivo e imagen» | EAU 2026, fuerte |
+| Sepsis citada por la versión de 2021 | Actualizada a 2026, con el control del foco a poder ser en 6 horas | doi 10.1097/CCM.0000000000007075. Recomendaciones leídas en extractos, no en el texto completo |
+| ExPEC9V distraía: no trata de cistitis | Pasa a la nota del ponente | |
+
+Pendiente de comprobar en farmacia: metenamina, MV140 y trimetoprima en España.
