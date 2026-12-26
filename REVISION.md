@@ -6,7 +6,7 @@ Cuatro revisores independientes (clínico, docente, visual y técnico) atacaron 
 
 | Área | Problema en el original | Cambio |
 |---|---|---|
-| Docente | Duraba unos 56 min, aunque el reloj interno marcaba 50 | 49,4 min previstos en 73 pantallas (47,6 antes de la ampliación). Otras 11 son opcionales (tecla E) |
+| Docente | Duraba unos 56 min, aunque el reloj interno marcaba 50 | 47,3 min previstos en 69 pantallas. Otras 15 son opcionales (tecla E) |
 | Docente | 10 de las 14 claves eran la B | Recorrido normal: 3 A, 3 B y 4 C |
 | Docente | Sin objetivos, sin debate y sin medida final | Cinco objetivos, dos debates por parejas y un caso de transferencia (Rosa) |
 | Docente | Localizada o sistémica se explicaba en el minuto 33 | Se explica en la apertura, con esquema, y se repasa tras Carlos |
@@ -55,6 +55,6 @@ Cuatro revisores independientes (clínico, docente, visual y técnico) atacaron 
 | Gérmenes, cistitis | E. coli 76,7 % | ARESC Alemania, doi 10.1007/s00120-009-2145-7 | Dato alemán: no se localizó uno español equivalente |
 | Gérmenes, sonda | E. coli 22,6 %, enterococo 21,9 %, Pseudomonas 13,9 % | Jiménez-Alcaide, Arch Esp Urol 2015;68:541 | Un solo servicio de Urología (Madrid, 2011-2013) |
 
-Para dar cabida a esto pasan a opcionales (tecla E): bacteriuria por grupos, incidencia en la infancia y la pantalla de *S. aureus*, cuya idea queda recogida en «El germen también da pistas».
+Para dar cabida a esto pasan a opcionales (tecla E): bacteriuria por grupos, incidencia en la infancia y la pantalla de *S. aureus*, cuya idea queda recogida en «El germen también da pistas». También cuatro que repetían ideas: antibiótico seis meses, desescalar (pasa a la nota del ponente), repaso «En voz alta» y la foto de la sonda por dentro.
 
 La infografía aportada (Gemini) no se ha incrustado. No trata de gérmenes, presenta la MV140 sin su grado débil y afirma que la D-manosa «no está recomendada» en la cistitis aguda, algo que no se ha encontrado en la EAU 2026. Tampoco se ha encontrado en ella el trasplante de microbiota fecal.
