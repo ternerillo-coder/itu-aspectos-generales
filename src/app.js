@@ -263,7 +263,7 @@ function antibiograma(sel, serie, mov) { $$(sel + ' .abg i', ui).forEach((c, k) 
 
 /* deja la pantalla exactamente en (i, n); adelante=1 anima lo que acaba de ocurrir */
 function estado(adelante) {
-  const e = ESC[i]; limpia(); cierraCuentas(); const fin = n === pasos(e) - 1;
+  const e = ESC[i]; limpia(); cierraCuentas(); stage.classList.remove('temblor'); const fin = n === pasos(e) - 1;
   sub.classList.remove('on'); $$('.st', ui).forEach(s => s.classList.toggle('on', +s.dataset.n <= n)); $$('[data-de]', ui).forEach(s => s.classList.toggle('ya', +s.dataset.de <= n));
   stage.classList.toggle('solo', e.solo === n); ui.dataset.n = n;
   if (adelante) { $$('[data-cu]', ui).filter(x => { const s = x.closest('.st'); return s ? +s.dataset.n === n : (+(x.dataset.en || 0)) === n; }).forEach(x => cuenta(x)); if (n && rend && plano === 'foto' && !pend && !e.bg2) foto.late(); }
