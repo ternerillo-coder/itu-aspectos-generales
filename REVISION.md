@@ -97,3 +97,11 @@ Pendiente de comprobar en farmacia: metenamina, MV140 y trimetoprima en España.
 - **La hija de Carmen** (90 s). Un minuto por parejas para explicar por qué no se trata, y una respuesta en tres pasos. Es práctica habitual de comunicación, sin recomendación de guía.
 - **Andrés** (35 s). Diez segundos para votar. EAU 2026: no hacer masaje en la prostatitis aguda, fuerte; urocultivo y hemocultivos, débil; evitar el PSA. Leído en la guía. Que el masaje disemine la infección es el motivo clásico: no se ha buscado un estudio que lo mida.
 - Tiempo previsto: 46,2 minutos.
+
+## Romper el valle: tres decisiones más
+
+- Tramo más largo sin votación ni ejercicio: de 300 a 225 segundos, y ahora coincide con la primera hora y el desenlace. El tramo de Elena baja de 270 a 185.
+- **Elena**: profilaxis poscoital. **Leo**: recogida de orina. **Manuel**: qué no cubre la cefotaxima con sonda. Diez segundos cada una; no mueven la barra. Las dos primeras eran opcionales: quedan 21 pantallas opcionales.
+- Se retira de «Lo mejor era no llegar aquí» la bacteriuria con sonda: adelantaba la respuesta de Rosa, el caso final de transferencia.
+- Las pantallas de explicación que siguen se acortan 15-20 segundos. Tiempo previsto: 46,5 minutos.
+- Porcentajes de gérmenes: Alemania y Madrid, no Guadalajara.
