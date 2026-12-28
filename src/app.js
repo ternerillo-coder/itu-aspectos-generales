@@ -311,10 +311,11 @@ function estado(adelante) {
   if (adelante) { $$('[data-cu]', ui).filter(x => { const s = x.closest('.st'); return s ? +s.dataset.n === n : (+(x.dataset.en || 0)) === n; }).forEach(x => cuenta(x)); if (n && rend && plano === 'foto' && !pend && !e.bg2) foto.late(); }
   if (e.voto) {
     const ver = !!e.g && fin, deb = !!e.debate && n === 1; $('.vote', ui).classList.toggle('ver', ver);
-    const h = $('.hands', ui); h.classList.toggle('no', ver); $('span', h).textContent = deb ? 'Convenced a quien tenéis al lado. Un minuto.' : 'Manos arriba'; h.classList.remove('corre'); void h.offsetWidth; h.style.setProperty('--seg', deb ? '60s' : '20s'); if (!ver) h.classList.add('corre');
+    const h = $('.hands', ui); h.classList.toggle('no', ver); $('span', h).textContent = deb ? 'Convenced a quien tenéis al lado. Un minuto.' : e.seg ? `${e.seg} segundos. Manos arriba` : 'Manos arriba'; h.classList.remove('corre'); void h.offsetWidth; h.style.setProperty('--seg', deb ? '60s' : (e.seg || 20) + 's'); if (!ver) h.classList.add('corre');
     if (deb) luego(60000, () => { $('span', h).textContent = 'Votad otra vez'; Son.bip(); });
     marcaVoto(); if (e.vivo && !ver) vivas(); if (ver && adelante) luego(700, () => Son.bien());
   }
+  if (e.crono) { const h = $('.hands', ui), on = n === e.crono[0]; h.classList.toggle('no', !on); h.classList.remove('corre'); if (on) { $('span', h).textContent = e.crono[2]; void h.offsetWidth; h.style.setProperty('--seg', e.crono[1] + 's'); h.classList.add('corre'); luego(e.crono[1] * 1000, () => { $('span', h).textContent = 'Tiempo'; Son.bip(); }); } }
   if (e.preg) { const cl = e.preg.map((q, k) => q[2] ? k : -1).filter(k => k >= 0); $$('.q', ui).forEach((q, k) => { const p = cl.indexOf(k); q.classList.toggle('sel', p >= 0 && p === n - 1); q.classList.toggle('si', p >= 0 && p < n - 1); q.classList.toggle('done', n >= cl.length && p < 0); }); if (n) { habla(e.preg[cl[n - 1]][1]); if (adelante && rend && plano === 'foto' && !pend) foto.corte((IMG[e.bg.k].cortes || [])[n - 1]); } }
   if (e.di && e.di[n]) habla(e.di[n]);
   (e.abg || []).forEach(a => a[0] <= n && antibiograma(a[2] || '', a[1] === 'Z' ? zona().v.map(s => +(s >= 3)) : a[1], adelante && a[0] === n));

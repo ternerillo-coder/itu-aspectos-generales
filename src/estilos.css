@@ -189,3 +189,6 @@ tr.hit td{animation:entrap .7s backwards var(--sua)}tr:nth-child(1) td{animation
 .dos.tres{grid-template-columns:repeat(3,1fr);gap:56px}.dos h3.v{color:var(--a)}.dos .abg small{font-size:24px;font-weight:600;color:var(--r);margin-left:10px;opacity:0;transition:opacity .5s 3.2s}#ui[data-n="3"] .dos .abg small{opacity:1}.clim strong{font-weight:720}
 #stage:not(.lleno) .vote h2{font-size:54px}#stage:not(.lleno) .opts.c4{margin-top:20px}
 .clim strong{display:block;font-size:58px;line-height:1.25;color:var(--a)}
+
+/* la hija de Carmen: el papel deja sitio a la respuesta */
+.hija h2{font-size:66px}.hija .lad .st{font-size:38px}.hija .lad small{font-size:31px}#ui.hija:not(.medir):not([data-n="2"]) .lad{display:none}.hija .hands{width:700px}#ui.hija[data-n="2"] .papel{display:none}

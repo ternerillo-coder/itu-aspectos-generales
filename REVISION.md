@@ -91,3 +91,9 @@ Pendiente de comprobar en farmacia: metenamina, MV140 y trimetoprima en España.
 - **Voto.** Se marca la opción más votada. En cinco votaciones (tratamiento de Lucía, Carmen, Elena, Carlos en urgencias y a las 48 horas) mueve la barra de los ocho antibióticos. Solo sube si la opción usa uno de ellos: la fosfomicina de más no la mueve, aunque sea un error. Los valores son didácticos, definidos en `ef` (`src/escenas.js`), sin base cuantitativa.
 - **Final.** Tercera zona, con el paciente en quien se perdió cada fármaco. Sin votos marcados queda el final de dos zonas.
 - **Recorte.** De 48,1 a 44,3 minutos. Pasan a opcionales: la orina de la vejiga no es estéril, por qué no salen (fimbrias), «¿Y si seguís con meropenem?» y los cuatro resúmenes de Lucía, Carmen, Elena y Carlos, que repite la pantalla «Cinco pacientes, cinco reglas».
+
+## La hija de Carmen y la decisión rápida de Andrés
+
+- **La hija de Carmen** (90 s). Un minuto por parejas para explicar por qué no se trata, y una respuesta en tres pasos. Es práctica habitual de comunicación, sin recomendación de guía.
+- **Andrés** (35 s). Diez segundos para votar. EAU 2026: no hacer masaje en la prostatitis aguda, fuerte; urocultivo y hemocultivos, débil; evitar el PSA. Leído en la guía. Que el masaje disemine la infección es el motivo clásico: no se ha buscado un estudio que lo mida.
+- Tiempo previsto: 46,2 minutos.
