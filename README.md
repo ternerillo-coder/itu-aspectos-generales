@@ -4,7 +4,8 @@ Clase de 50 minutos sobre infecciones del tracto urinario para 4.º de Medicina.
 
 - **P** abre la ventana del ponente, con notas y reloj. **H** muestra todos los mandos.
 - **L** cambia la luz: aula normal, proyector flojo o sala a oscuras. Se recuerda para la próxima vez.
-- **E** añade las 16 pantallas opcionales. **M** activa el sonido.
+- **1 a 4**, o clic en la opción, marca lo que ha votado la clase. La barra «Vuestra zona» y el final cambian con esos votos. Si no se marca nada, la clase funciona como antes. **Mayús + R** borra votos y reloj: hacedlo antes de empezar.
+- **E** añade las 23 pantallas opcionales. **M** activa el sonido.
 - **A** quita o pone el movimiento. **Q** pasa al modo ligero.
 
 El guion está en `src/escenas.js`. Tras cambiarlo, ejecutad `python3 build.py`. La revisión está en `REVISION.md`.

@@ -48,3 +48,6 @@ html.claro,html.claro[data-luz]{--ink:#081a30;--mute:#44566a;--s:#007a69;--r:#d4
 .claro #ui .col p.no b{background:none}
 .claro #sub span,.claro .cine #sub span{max-width:var(--an,760px)}.claro #ui.der~#sub{text-align:left;left:60px}
 .claro .pend [stroke="#f2b45a"]{stroke:#d98500}.claro .pend [stroke="#58d3bd"]{stroke:#007a69}
+
+.claro .opt.clase b,.claro .ver .opt.clase b{color:#fff;background:var(--a);border-radius:0}
+.claro .clim>div,.claro .clim .pieclim{color:var(--ink);text-shadow:0 0 12px #fff,0 0 4px #fff}.claro .clim .r{color:#d42a10}.claro .clim .s{color:#007a69}.claro .clim .pieclim{background:rgba(255,255,255,.88);left:44px;right:44px;padding:10px 0}

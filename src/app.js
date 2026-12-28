@@ -164,11 +164,25 @@ let T = [], ops = 1, opsT = 1, pend = null, res = 1, lento = 0, cuadros = 0, viv
 const luego = (ms, f) => T.push(setTimeout(f, ms));
 const limpia = () => { T.forEach(clearTimeout); T = []; clearInterval(vivo); vivo = null; };
 const visible = e => e && (extra || !e.x);
-const pasos = e => e.voto ? (e.g ? (e.debate ? 3 : 2) : 1) : e.preg ? e.preg.filter(q => q[2]).length + 1 : e.n || 1;
+const pasos = e => e.voto ? (e.g ? (e.debate ? 3 : 2) : 1) : e.preg ? e.preg.filter(q => q[2]).length + 1 : typeof e.n === 'function' ? e.n(zona()) : e.n || 1;
 const salta = (de, d) => { let k = de + d; while (ESC[k] && !visible(ESC[k])) k += d; return ESC[k] ? k : -1; };
 const previsto = k => { let s = 0; for (let j = 0; j < k; j++) if (visible(ESC[j])) s += ESC[j].s; return s; };
 const mmss = s => (s < 0 ? '-' : '') + Math.floor(Math.abs(s) / 60) + ':' + String(Math.floor(Math.abs(s) % 60)).padStart(2, '0');
-let ini = +lee('ua-ini') || 0; if (Date.now() - ini > 3 * 36e5) ini = 0;
+let ini = +lee('ua-ini') || 0; if (Date.now() - ini > 3 * 36e5) { ini = 0; guarda('ua-votos', null); }
+/* lo que vota la clase: una letra por votación. La zona es función de los votos ya resueltos, así que volver atrás la deja igual */
+let votos = {}; try { votos = JSON.parse(lee('ua-votos')) || {}; } catch {}
+function zona(hasta = ESC.length) {
+  const v = BARRA[0].slice(), causa = []; let hay = false;
+  for (let j = 0; j < hasta; j++) { const e = ESC[j], d = e.ef && votos[e.id]; if (!d || !visible(e)) continue; hay = true; (e.ef[d] || []).forEach((s, k) => { const a = v[k]; v[k] = Math.min(k === 7 ? 2 : 3, a + s); if (a < 3 && v[k] >= 3) causa[k] = e.de; }); }
+  return { v, causa, hay, quedan: v.filter(s => s < 3).length };
+}
+const tituloZona = (a, b) => { const p = CORTOS.filter((_, k) => a.v[k] < 3 && b.v[k] >= 3); return 'Vuestra zona: ' + (p.length > 1 ? `perdéis ${p.length} antibióticos` : p.length ? 'perdéis ' + p[0].toLowerCase() : a.v.some((s, k) => b.v[k] > s) ? 'suben las resistencias' : 'sin cambios'); };
+const porVotar = e => e.voto && e.id && (!e.g || n < pasos(e) - 1);
+function vota(l) { const e = ESC[i]; if (!porVotar(e) || !e.o[l]) return false; votos[e.id] = l; guarda('ua-votos', JSON.stringify(votos)); marcaVoto(); notas(); return true; }
+function marcaVoto() {
+  const e = ESC[i], l = votos[e.id], ver = !!e.g && n === pasos(e) - 1; $$('.opt', ui).forEach(o => o.classList.toggle('clase', o.dataset.l === l)); if (ver || !l) return; const a = e.antes && votos[e.antes];
+  if (!(e.debate && n === 1)) $('.hands span', ui).textContent = a ? `Al empezar, ${a}. Ahora, ${l}.` : `Habéis votado ${l}`;
+}
 const real = () => ini ? (Date.now() - ini) / 1000 : 0;
 
 /* ---------- fondo ---------- */
@@ -259,11 +273,11 @@ function aviso(m) { const a = $('#aviso'); a.textContent = m; a.classList.add('o
 function construye(e) {
   if (e.voto) {
     const L = Object.keys(e.o);
-    return `<div class="col vote ${e.debate ? 'deb' : ''}"><h2>${e.voto}</h2><div class="opts${L.length > 3 ? ' c4' : ''}">${L.map((l, k) => { const w = e.w ? e.w[k] : '', c = l === e.g ? 'bien' : w[0] === '~' ? 'casi' : 'mal'; return `<div class="opt ${c}" style="--d:${c === 'bien' ? .7 : .12 * k}s;--k:${k}"><b>${l}</b><span>${e.o[l]}${w ? `<small>${w.replace('~', '')}</small>` : ''}</span><em>${{ bien: '✓', casi: '~', mal: '✕' }[c]}</em></div>`; }).join('')}</div>
+    return `<div class="col vote ${e.debate ? 'deb' : ''}"><h2>${e.voto}</h2><div class="opts${L.length > 3 ? ' c4' : ''}">${L.map((l, k) => { const w = e.w ? e.w[k] : '', c = l === e.g ? 'bien' : w[0] === '~' ? 'casi' : 'mal'; return `<div class="opt ${c}" data-l="${l}" style="--d:${c === 'bien' ? .7 : .12 * k}s;--k:${k}"><b>${l}</b><span>${e.o[l]}${w ? `<small>${w.replace('~', '')}</small>` : ''}</span><em>${{ bien: '✓', casi: '~', mal: '✕' }[c]}</em></div>`; }).join('')}</div>
     <div class="hands"><span></span><i></i></div>${e.vivo ? '<div class="vit live"><div class="bad"><b id="lv0">104/62</b>mmHg ↓</div><div class="bad"><b id="lv1">118</b>lpm ↑</div><div class="bad"><b id="lv2">2,8</b>lactato, mmol/l ↑</div></div>' : ''}</div>`;
   }
   if (e.preg) return `<div class="ask"><h2>¿Qué le preguntaríais?</h2><p class="sm">Decidlo en voz alta. Tres respuestas lo deciden.</p>${e.preg.map(q => `<div class="q" style="--k:${e.preg.indexOf(q)}"><span>${q[0]}</span>${q[2] ? `<small>${q[2]}</small>` : ''}</div>`).join('')}</div>`;
-  return typeof e.html === 'function' ? e.html() : e.html;
+  return typeof e.html === 'function' ? e.html(zona()) : e.html;
 }
 /* trocea los titulares: letras en los nombres, palabras en el resto */
 function trocea(h, letras) {
@@ -299,15 +313,19 @@ function estado(adelante) {
     const ver = !!e.g && fin, deb = !!e.debate && n === 1; $('.vote', ui).classList.toggle('ver', ver);
     const h = $('.hands', ui); h.classList.toggle('no', ver); $('span', h).textContent = deb ? 'Convenced a quien tenéis al lado. Un minuto.' : 'Manos arriba'; h.classList.remove('corre'); void h.offsetWidth; h.style.setProperty('--seg', deb ? '60s' : '20s'); if (!ver) h.classList.add('corre');
     if (deb) luego(60000, () => { $('span', h).textContent = 'Votad otra vez'; Son.bip(); });
-    if (e.vivo && !ver) vivas(); if (ver && adelante) luego(700, () => Son.bien());
+    marcaVoto(); if (e.vivo && !ver) vivas(); if (ver && adelante) luego(700, () => Son.bien());
   }
   if (e.preg) { const cl = e.preg.map((q, k) => q[2] ? k : -1).filter(k => k >= 0); $$('.q', ui).forEach((q, k) => { const p = cl.indexOf(k); q.classList.toggle('sel', p >= 0 && p === n - 1); q.classList.toggle('si', p >= 0 && p < n - 1); q.classList.toggle('done', n >= cl.length && p < 0); }); if (n) { habla(e.preg[cl[n - 1]][1]); if (adelante && rend && plano === 'foto' && !pend) foto.corte((IMG[e.bg.k].cortes || [])[n - 1]); } }
   if (e.di && e.di[n]) habla(e.di[n]);
-  (e.abg || []).forEach(a => a[0] <= n && antibiograma(a[2] || '', a[1], adelante && a[0] === n));
+  (e.abg || []).forEach(a => a[0] <= n && antibiograma(a[2] || '', a[1] === 'Z' ? zona().v.map(s => +(s >= 3)) : a[1], adelante && a[0] === n));
   /* barra de resistencias */
-  const ant = ESC[salta(i, -1)], bar = !!(e.bar || e.mal || e.rebob || (ant && ant.mal && !e.sinbar)); hud.classList.toggle('on', bar); stage.classList.toggle('lleno', !bar);
+  const ant = ESC[salta(i, -1)], bar = !!(e.bar || e.mal || e.rebob || e.ef || (ant && ant.mal && !e.sinbar)); hud.classList.toggle('on', bar); stage.classList.toggle('lleno', !bar);
   if (e.mal) { const en = e.malEn ?? 1; n >= en ? barra(BARRA[e.mal], 1, '', adelante && n === en) : (barra(BARRA[0], 0)); }
-  else if (e.bar) { const b = [].concat(e.bar)[Math.min(n, [].concat(e.bar).length - 1)]; barra(BARRA[b] || BARRA[0], b > 0); } else if (bar && !e.rebob) barra(BARRA[0], 0);
+  else if (e.ef) {
+    const a = zona(i), b = zona(i + 1), peor = z => z.quedan < 7, sube = b.v.some((s, k) => s > a.v[k]), pon = mov => barra(b.v, sube || peor(b), votos[e.id] ? tituloZona(a, b) : b.hay ? 'Vuestra zona' : 'Resistencias en la zona', mov);
+    if (!fin) barra(a.v, peor(a), 'Vuestra zona'); else if (adelante && !CALMA) { barra(a.v, peor(a), 'Vuestra zona'); luego(1700, () => pon(sube)); } else pon(false);
+  } else if (e.bar) { const L = [].concat(e.bar), b = L[Math.min(n, L.length - 1)], z = zona(); b === 'Z' && z.hay ? barra(z.v, z.quedan < 7, 'Vuestra zona') : barra(BARRA[b] || BARRA[0], b > 0, i < ESC.findIndex(x => x.ef) ? 'Vuestra zona' : ''); }
+  else if (bar && !e.rebob) { const z = zona(i); z.hay ? barra(z.v, z.quedan < 7, 'Vuestra zona') : barra(BARRA[0], 0); }
   if (e.mic) { const p = Object.keys(e.mic).map(Number).filter(k => k <= n).pop(); if (p !== undefined) { const f = e.mic[p], hz = () => micro && (f.set && micro.set(f.set, { keep: 1 }), f.v && micro.view(...f.v), f.dosis && micro.shot()); pend ? luego(120, hz) : hz(); if (!rend && f.set) fondo2d({ m: f.set, v: f.v }); } }
   if (e.parte) { const on = n >= e.parte[0], neg = $('.negro', ui); if (rend) { if (on && adelante && n === e.parte[0] && !CALMA) { Son.soplo(1, 200, 2400, .25); neg && neg.classList.add('on'); luego(900, () => Son.callar(1)); luego(1000, () => foto && foto.parte(1, e.parte[1], e.parte[2], 1)); luego(1900, () => { neg && neg.classList.remove('on'); Son.callar(0); Son.bien(); }); } else { neg && neg.classList.remove('on'); foto.parte(on, e.parte[1], e.parte[2], !adelante); } } else fondo2d(e.bg, on ? { k: e.parte[1], ...e.parte[2] } : null); }
   if (e.bg2) { const b = n >= e.bg2[0] ? e.bg2[1] : e.bg; if (b !== bgAct) fondo(b, !adelante); }
@@ -350,10 +368,11 @@ const apaga = f => { const on = stage.classList.toggle('apagado', f === 0 ? fals
 const ayuda = f => $('#help').classList.toggle('on', f === 0 ? false : undefined);
 const pantalla = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => {});
 let num = '', numT;
-$('#help').innerHTML = `<h2>Mandos</h2>${[['▶ del puntero, espacio', 'Avanzar'], ['◀ del puntero', 'Volver un paso, sin repetir animaciones'], ['P', 'Ventana del ponente: notas, siguiente pantalla y reloj'], ['T', 'Reloj en esta pantalla'], ['E', 'Modo ampliado: añade las pantallas opcionales'], ['S', 'Saltar al resumen de este bloque'], ['Número e Intro', 'Ir a esa pantalla'], ['B o punto', 'Pantalla en negro'], ['M', 'Sonido'], ['F o F5', 'Pantalla completa'], ['L', 'Luz de la imagen: aula, proyector flojo o sala a oscuras'], ['Q', 'Modo fijo, para equipos lentos'], ['A', 'Quitar o poner el movimiento'], ['Mayús + R', 'Empezar de nuevo y poner el reloj a cero'], ['H', 'Mostrar u ocultar esta ayuda']].map(([a, b]) => `<div><kbd>${a}</kbd><span>${b}</span></div>`).join('')}`;
+$('#help').innerHTML = `<h2>Mandos</h2>${[['▶ del puntero, espacio', 'Avanzar'], ['◀ del puntero', 'Volver un paso, sin repetir animaciones'], ['P', 'Ventana del ponente: notas, siguiente pantalla y reloj'], ['T', 'Reloj en esta pantalla'], ['E', 'Modo ampliado: añade las pantallas opcionales'], ['S', 'Saltar al resumen de este bloque'], ['Número e Intro', 'Ir a esa pantalla'], ['B o punto', 'Pantalla en negro'], ['M', 'Sonido'], ['F o F5', 'Pantalla completa'], ['L', 'Luz de la imagen: aula, proyector flojo o sala a oscuras'], ['Q', 'Modo fijo, para equipos lentos'], ['A', 'Quitar o poner el movimiento'], ['1 a 4, o clic', 'En una votación, marcar lo que ha votado la clase'], ['Mayús + R', 'Empezar de nuevo: reloj y votos a cero'], ['H', 'Mostrar u ocultar esta ayuda']].map(([a, b]) => `<div><kbd>${a}</kbd><span>${b}</span></div>`).join('')}`;
 function tecla(ev) {
   const k = ev.key; if (ev.ctrlKey || ev.metaKey || ev.altKey) return; const c = k.toLowerCase();
   if (k === 'F5' || c === 'f') { ev.preventDefault(); return pantalla(); } if (ev.repeat) return ev.preventDefault();
+  if (!num && /^[1-4]$/.test(k) && vota('ABCD'[k - 1])) return ev.preventDefault();
   if (/^\d$/.test(k)) { num += k; clearTimeout(numT); numT = setTimeout(() => num = '', 2500); return aviso('Ir a la pantalla ' + num); }
   if (k === 'Enter' && num) { const q = +num; num = ''; ev.preventDefault(); return ESC[q - 1] ? ir(q - 1) : aviso('Esa pantalla no existe'); }
   if (['ArrowRight', 'PageDown', ' ', 'Enter', 'ArrowDown'].includes(k)) { ev.preventDefault(); return avanza(); }
@@ -366,9 +385,9 @@ function tecla(ev) {
   if (c === 'e') { extra = !extra; guarda('ua-extra', extra ? '1' : null); aviso((extra ? 'Modo ampliado: ' : 'Modo de 50 minutos: ') + mmss(previsto(ESC.length)) + ' previstos'); return notas(); }
   if (c === 's') { const q = ESC.findIndex((s, j) => j > i && s.b === ESC[i].b && s.idea); return q > 0 ? ir(q) : aviso('Este bloque no tiene resumen'); }
   if (k === 'Home') return ir(0); if (k === 'End') return ir(ESC.length - 1);
-  if (k === 'R') { ini = 0; guarda('ua-ini', null); barAnt = null; return ir(0); }
+  if (k === 'R') { ini = 0; guarda('ua-ini', null); votos = {}; guarda('ua-votos', null); barAnt = null; return ir(0); }
 }
-addEventListener('keydown', tecla); stage.addEventListener('click', avanza);
+addEventListener('keydown', tecla); stage.addEventListener('click', ev => { const o = ev.target.closest && ev.target.closest('.opt'); if (o && ESC[i].id && votos[ESC[i].id] !== o.dataset.l && vota(o.dataset.l)) return; avanza(); });
 let ratT; addEventListener('mousemove', () => { document.body.classList.remove('sinraton'); clearTimeout(ratT); ratT = setTimeout(() => document.body.classList.add('sinraton'), 2000); });
 
 /* ---------- ventana del ponente ---------- */
@@ -378,9 +397,9 @@ function ponente() {
   pv.document.open(); pv.document.write(`<!doctype html><html lang="es"><meta charset="utf-8"><title>Notas del ponente</title><style>body{margin:0;font:22px/1.45 Archivo,"Segoe UI",Arial,sans-serif;background:#0d1413;color:#f3eee3;padding:28px 34px}header{display:flex;gap:40px;align-items:baseline;font-variant-numeric:tabular-nums;border-bottom:1px solid #3a4743;padding-bottom:14px}header b{font-size:46px;font-weight:650}header span{color:#a9b3ad;font-size:19px}h1{font-size:32px;margin:22px 0 6px;color:#f2b45a}h2{font-size:20px;color:#a9b3ad;margin:26px 0 4px;font-weight:600}#cl{color:#58d3bd;font-weight:650}.tarde{color:#ff8a6f}#n p{margin:10px 0}</style><header><div><b id="r">0:00</b><br><span>real</span></div><div><b id="q">0:00</b><br><span>previsto</span></div><div><b id="d">0:00</b><br><span>desvío</span></div><div><b id="p"></b><br><span>pantalla y paso</span></div></header><h1 id="t"></h1><div id="cl"></div><div id="n"></div><h2>Después</h2><div id="s"></div></html>`); pv.document.close();
   pv.addEventListener('keydown', tecla); notas();
 }
-const texto = e => { if (!e) return 'Fin'; if (e.voto) return 'Votación: ' + e.voto; if (e.preg) return 'Interrogatorio'; const d = document.createElement('div'); d.innerHTML = typeof e.html === 'function' ? e.html() : e.html; return e.t || (($('h1,h2', d) || d).textContent).trim().slice(0, 110); };
+const texto = e => { if (!e) return 'Fin'; if (e.voto) return 'Votación: ' + e.voto; if (e.preg) return 'Interrogatorio'; const d = document.createElement('div'); d.innerHTML = typeof e.html === 'function' ? e.html(zona()) : e.html; return e.t || (($('h1,h2', d) || d).textContent).trim().slice(0, 110); };
 function reloj() { const r = real(), q = previsto(i) + ESC[i].s * n / pasos(ESC[i]), d = r - q; $('#clock').textContent = `${mmss(r)}   previsto ${mmss(q)}`; if (pv && !pv.closed) { const g = x => pv.document.getElementById(x); if (!g('r')) return; g('r').textContent = mmss(r); g('q').textContent = mmss(q); g('d').textContent = (d > 0 ? '+' : '') + mmss(d); g('d').className = d > 90 ? 'tarde' : ''; } }
-function notas() { reloj(); if (!pv || pv.closed) return; const e = ESC[i], g = x => pv.document.getElementById(x); if (!g('t')) return; g('t').textContent = e.b + '. ' + texto(e); g('p').textContent = `${i + 1}/${ESC.length} · ${n + 1}/${pasos(e)}`; g('cl').textContent = e.g ? 'Respuesta: ' + e.g : ''; g('n').innerHTML = `<p>${e.nota || ''}</p>`; g('s').textContent = (n < pasos(e) - 1 ? 'Quedan ' + (pasos(e) - 1 - n) + ' pasos aquí. Luego: ' : '') + texto(ESC[salta(i, 1)]); }
+function notas() { reloj(); if (!pv || pv.closed) return; const e = ESC[i], g = x => pv.document.getElementById(x); if (!g('t')) return; g('t').textContent = e.b + '. ' + texto(e); g('p').textContent = `${i + 1}/${ESC.length} · ${n + 1}/${pasos(e)}`; g('cl').textContent = [e.g && 'Respuesta: ' + e.g, e.id && (votos[e.id] ? 'La clase: ' + votos[e.id] : 'Marcad el voto: 1 a 4')].filter(Boolean).join(' · '); g('n').innerHTML = `<p>${e.nota || ''}</p>`; g('s').textContent = (n < pasos(e) - 1 ? 'Quedan ' + (pasos(e) - 1 - n) + ' pasos aquí. Luego: ' : '') + texto(ESC[salta(i, 1)]); }
 setInterval(reloj, 500);
 
 /* ---------- arranque ---------- */
@@ -398,7 +417,7 @@ const vela = () => navigator.wakeLock?.request('screen').catch(() => {}); docume
   } catch (err) { console.warn('Sin WebGL', err); rend = null; foto = micro = null; }
   if (!rend) { cv.style.display = 'none'; cv2.style.display = 'block'; ponLuz(); }
   const h = parseInt(location.hash.slice(1)); if (h > 0 && ESC[h]) i = h;
-  window.__app = { S: ESC, ir, talla, pasos, visible, previsto, avanza, vuelve, aFijo, foto: () => foto, micro: () => micro, rend: () => rend, get i() { return i; }, get n() { return n; }, set extra(v) { extra = v; }, get extra() { return extra; } };
+  window.__app = { zona, vota, votos: () => votos, S: ESC, ir, talla, pasos, visible, previsto, avanza, vuelve, aFijo, foto: () => foto, micro: () => micro, rend: () => rend, get i() { return i; }, get n() { return n; }, set extra(v) { extra = v; }, get extra() { return extra; } };
   entra(1); if (PIDE && !CALMA) aviso('Vuestro sistema pide menos movimiento: la tecla A lo quita'); requestAnimationFrame(bucle); document.body.dataset.ready = 1;
 })();
 })();

@@ -85,3 +85,9 @@ Pendiente de comprobar en farmacia: metenamina, MV140 y trimetoprima en España.
 - **Clip.** Aportado por el autor. Se usa del segundo 3,4 al 6,9, sin el rótulo final corrupto. Simplifica: la membrana envuelve a la bacteria, no se abre una grieta.
 - **Evidencia.** Rosen, PLoS Med 2007, doi 10.1371/journal.pmed.0040329: indicios en la orina de 14 de 80 mujeres jóvenes con cistitis y en ninguna de 20 asintomáticas. El ciclo completo está descrito en ratón.
 - **Corregido.** Sin aceleración gráfica, la versión blanca salía con fondo negro y texto oscuro.
+
+## El voto de la clase y recorte a 44 minutos
+
+- **Voto.** Se marca la opción más votada. En cinco votaciones (tratamiento de Lucía, Carmen, Elena, Carlos en urgencias y a las 48 horas) mueve la barra de los ocho antibióticos. Solo sube si la opción usa uno de ellos: la fosfomicina de más no la mueve, aunque sea un error. Los valores son didácticos, definidos en `ef` (`src/escenas.js`), sin base cuantitativa.
+- **Final.** Tercera zona, con el paciente en quien se perdió cada fármaco. Sin votos marcados queda el final de dos zonas.
+- **Recorte.** De 48,1 a 44,3 minutos. Pasan a opcionales: la orina de la vejiga no es estéril, por qué no salen (fimbrias), «¿Y si seguís con meropenem?» y los cuatro resúmenes de Lucía, Carmen, Elena y Carlos, que repite la pantalla «Cinco pacientes, cinco reglas».
