@@ -174,3 +174,7 @@ tr.hit td{animation:entrap .7s backwards var(--sua)}tr:nth-child(1) td{animation
 .calma *,.calma *::before,.calma *::after{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01s!important;transition-delay:0s!important}.calma .hands.corre i{animation-duration:var(--seg)!important}
 
 .medir *{animation:none!important;transition:none!important}.medir :is(.st,.opt,.q,.pal>span){transform:none!important}
+
+/* esquemas animados: el lienzo ocupa la derecha y la foto queda apagada detrás */
+.anim{position:absolute;right:44px;top:20px;width:680px;height:860px}.cona .col{width:745px}.cona h2{font-size:64px}.cona p{font-size:34px}.cona .lad b[style]{color:var(--c)}
+:root{--t1:#8fb8ff;--t2:#58d3bd;--t3:#f2b45a;--t4:#ff6446}html.claro{--t1:#0050e6;--t2:#007a69;--t3:#c07a00;--t4:#d42a10}

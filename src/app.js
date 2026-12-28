@@ -195,7 +195,7 @@ function mide() {
   ui.classList.add('medir'); const S = stage.getBoundingClientRect(), k = S.width / 1600; let a = 1600, z = 0;
   const caja = q => { if (q.width < 2 || q.height < 2) return; a = Math.min(a, (q.left - S.left) / k); z = Math.max(z, (q.right - S.left) / k); };
   const w = document.createTreeWalker(ui, 4), r = document.createRange(); while (w.nextNode()) if (w.currentNode.textContent.trim()) { r.selectNodeContents(w.currentNode); [...r.getClientRects()].forEach(caja); }
-  $$('img,.tracto,.pend,.cien,.jars,.opt,.q,.ecg,.abg,.rng>div,.vac>div,.two .st,.lad .st,table', ui).forEach(e => caja(e.getBoundingClientRect())); ui.classList.remove('medir'); if (ESC[i].rebob) z = Math.max(z, 1110); hueco = [a, z];
+  $$('img,.anim,.tracto,.pend,.cien,.jars,.opt,.q,.ecg,.abg,.rng>div,.vac>div,.two .st,.lad .st,table', ui).forEach(e => caja(e.getBoundingClientRect())); ui.classList.remove('medir'); if (ESC[i].rebob) z = Math.max(z, 1110); hueco = [a, z];
 }
 function encuadra() {
   if (!CLARO || !hueco) return; const e = ESC[i], b = bgAct || e.bg, der = !!e.bg.der, y1 = stage.classList.contains('lleno') ? 856 : 706; let x0 = der ? 44 : hueco[1] + 56, x1 = der ? hueco[0] - 56 : 1556, y0 = 44;
@@ -312,13 +312,13 @@ function estado(adelante) {
   if (e.parte) { const on = n >= e.parte[0], neg = $('.negro', ui); if (rend) { if (on && adelante && n === e.parte[0] && !CALMA) { Son.soplo(1, 200, 2400, .25); neg && neg.classList.add('on'); luego(900, () => Son.callar(1)); luego(1000, () => foto && foto.parte(1, e.parte[1], e.parte[2], 1)); luego(1900, () => { neg && neg.classList.remove('on'); Son.callar(0); Son.bien(); }); } else { neg && neg.classList.remove('on'); foto.parte(on, e.parte[1], e.parte[2], !adelante); } } else fondo2d(e.bg, on ? { k: e.parte[1], ...e.parte[2] } : null); }
   if (e.bg2) { const b = n >= e.bg2[0] ? e.bg2[1] : e.bg; if (b !== bgAct) fondo(b, !adelante); }
   if (e.rebob) rebobina(adelante);
-  if (e.al) e.al(n, { ui, luego, CALMA });
+  if (e.an) Anim.paso($('.anim', ui), e.an, n, adelante && !CALMA, CALMA); if (e.al) e.al(n, { ui, luego, CALMA });
   encuadra(); Son.pulso(e.ppm || 0); notas();
 }
 function entra(d = 1, alFinal = false) {
   const e = ESC[i]; n = alFinal ? pasos(e) - 1 : 0; ultimo = performance.now();
   if (foto) foto.u.rw.value = 0; stage.classList.toggle('cine', !!e.cine); ui.className = (e.bg.der ? 'der ' : '') + (e.cls || '') + (e.mal ? ' amenaza' : '') + (d > 0 && !alFinal ? '' : ' quieto'); stage.classList.toggle('medio', !!e.idea);
-  ui.innerHTML = construye(e).replace(/(\d) (%|g|mg|h|mm|días|meses|años|horas|semanas|minutos)(?![\wáéíóú])/g, '$1\u00a0$2'); $$('h1', ui).forEach(h => trocea(h, 1)); $$('h2', ui).forEach(h => trocea(h, h.classList.contains('queda'))); fondo(e.bg, d <= 0); if (CLARO) mide(); void ui.offsetWidth; estado(d > 0 && !alFinal); if (d > 0 && e.cine) { const w = $('.cap .who', ui); w && giraMes(w); }
+  ui.innerHTML = construye(e).replace(/(\d) (%|g|mg|h|mm|días|meses|años|horas|semanas|minutos)(?![\wáéíóú])/g, '$1\u00a0$2').replace(/(E\.|doble) (?=coli|J\b)/g, '$1\u00a0'); $$('h1', ui).forEach(h => trocea(h, 1)); $$('h2', ui).forEach(h => trocea(h, h.classList.contains('queda'))); fondo(e.bg, d <= 0); if (CLARO) mide(); void ui.offsetWidth; estado(d > 0 && !alFinal); if (d > 0 && e.cine) { const w = $('.cap .who', ui); w && giraMes(w); }
   try { history.replaceState(null, '', location.pathname + location.search + '#' + i); } catch {}
   const s = ESC[salta(i, 1)]; if (rend && foto && s && !s.bg.m) setTimeout(() => foto && rend && rend.initTexture && rend.initTexture(foto.tex(s.bg.k).i), 900);
 }

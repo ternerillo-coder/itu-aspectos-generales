@@ -18,4 +18,6 @@ Casos simulados. Las imágenes de pacientes están generadas con inteligencia ar
 
 `python3 build.py` genera los dos. El contenido se edita una sola vez en `src/escenas.js`; el aspecto claro está en `src/claro.css`.
 
+Los esquemas animados (riñón obstruido, mucosa vaginal y reloj de la primera hora) están en `src/anim.js`. Avanzan con cada paso, funcionan sin WebGL y cada escena define sus estados en `an`.
+
 Las fotos de ambiente de la versión clara (pasillo, sala, mesilla, frascos, blísteres y tira) están en `src/fotos-claro/` y sustituyen a las de `src/fotos/` solo en ese archivo. Son imágenes generadas con IA; el grupo de siete frascos es un montaje a partir del frasco único.
