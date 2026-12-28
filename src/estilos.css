@@ -178,3 +178,8 @@ tr.hit td{animation:entrap .7s backwards var(--sua)}tr:nth-child(1) td{animation
 /* esquemas animados: el lienzo ocupa la derecha y la foto queda apagada detrás */
 .anim{position:absolute;right:44px;top:20px;width:680px;height:860px}.cona .col{width:745px}.cona h2{font-size:64px}.cona p{font-size:34px}.cona .lad b[style]{color:var(--c)}
 :root{--t1:#8fb8ff;--t2:#58d3bd;--t3:#f2b45a;--t4:#ff6446}html.claro{--t1:#0050e6;--t2:#007a69;--t3:#c07a00;--t4:#d42a10}
+
+/* cuatro opciones: una línea cada una */
+.c4+.hands{width:900px}.c4+.hands span{white-space:nowrap}.der .opts.c4{width:870px}.opts.c4{width:900px;gap:11px;margin-top:28px}.c4 .opt{padding:14px 0;font-size:35px}.c4 .opt small{font-size:28px}.ver .c4 .opt small{margin-top:2px}
+/* clip sobre el esquema de la mucosa */
+.clip{position:absolute;right:44px;top:130px;width:680px;height:470px;margin:0;z-index:2;opacity:0;transition:opacity .3s;border-radius:6px;overflow:hidden;background:#0d1413}.clip.on{opacity:1}.clip video{display:block;width:100%;height:100%;object-fit:cover}.clip figcaption{position:absolute;left:0;bottom:0;padding:6px 14px;font-size:24px;font-weight:600;color:#fff;background:rgba(6,12,12,.8)}[data-luz="1"] .clip video{filter:brightness(1.2)}[data-luz="2"] .clip video{filter:brightness(1.5)}

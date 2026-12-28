@@ -78,3 +78,10 @@ Pendiente de comprobar en farmacia: metenamina, MV140 y trimetoprima en España.
 - **Resistencias.** Pantalla nueva tras la pauta de Lucía: Tena, Rev Esp Quimioter 2010;23(1):36-42, PMID 20232022. Seis hospitales de Castilla-La Mancha, 33.651 aislados de *E. coli*, 2003-2007. Leído el resumen. En la nota, Hidalgo 2025, doi 10.37201/req/016.2024 (Getafe, 2017-2022).
 - **No usado.** El documento sobre el mapa local no trae cifras actuales de Guadalajara. El aumento del 58,8 % que cita para España no se ha podido comprobar y habla de bacteriemias, no de cistitis.
 - **Para compensar el tiempo**, la votación de la prostatitis pasa a opcional. La duración del tratamiento queda en la pantalla siguiente.
+
+## Votaciones más difíciles y clip intracelular
+
+- **Votaciones.** Las 17 pasan a cuatro opciones de longitud parecida. Cada opción falsa es un error plausible: fármaco correcto con duración equivocada, pauta de otro paciente o paso correcto a destiempo. La clave se reparte entre A, B, C y D. Tiempo previsto: 48,1 minutos.
+- **Clip.** Aportado por el autor. Se usa del segundo 3,4 al 6,9, sin el rótulo final corrupto. Simplifica: la membrana envuelve a la bacteria, no se abre una grieta.
+- **Evidencia.** Rosen, PLoS Med 2007, doi 10.1371/journal.pmed.0040329: indicios en la orina de 14 de 80 mujeres jóvenes con cistitis y en ninguna de 20 asintomáticas. El ciclo completo está descrito en ratón.
+- **Corregido.** Sin aceleración gráfica, la versión blanca salía con fondo negro y texto oscuro.

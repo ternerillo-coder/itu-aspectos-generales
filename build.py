@@ -11,7 +11,7 @@ for p in sorted((S / 'fotos').glob('*.jpg')):
     if d.exists(): img[k]['p'] = 'data:image/jpeg;base64,' + b64(d)
 css = lee('estilos.css').replace('archivo.woff2', 'data:font/woff2;base64,' + b64(S / 'archivo.woff2'))
 h = lee('pagina.html')
-for m, v in {'/*ESTILOS*/': css, '/*IMAGENES*/': json.dumps(img), '/*MOTOR*/': lee('motor.js'), '/*ESCENAS*/': lee('anim.js') + lee('escenas.js').replace('%ECO%', 'data:image/jpeg;base64,' + b64(S / 'eco.jpg')), '/*APP*/': lee('app.js')}.items():
+for m, v in {'/*ESTILOS*/': css, '/*IMAGENES*/': json.dumps(img), '/*MOTOR*/': lee('motor.js'), '/*ESCENAS*/': lee('anim.js') + lee('escenas.js').replace('%ECO%', 'data:image/jpeg;base64,' + b64(S / 'eco.jpg')).replace('%CLIP%', 'data:video/webm;base64,' + b64(S / 'refugio.webm')), '/*APP*/': lee('app.js')}.items():
     h = h.replace(m, v.replace('</script', '<\\/script') if m != '/*ESTILOS*/' else v)
 # dos aspectos con el mismo guion: sala de cine y laboratorio en blanco
 # la versión clara cambia las fotos de ambiente por las de src/fotos-claro

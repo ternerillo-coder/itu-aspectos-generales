@@ -18,6 +18,8 @@ Casos simulados. Las imágenes de pacientes están generadas con inteligencia ar
 
 `python3 build.py` genera los dos. El contenido se edita una sola vez en `src/escenas.js`; el aspecto claro está en `src/claro.css`.
 
-Los esquemas animados (riñón obstruido, mucosa vaginal y reloj de la primera hora) están en `src/anim.js`. Avanzan con cada paso, funcionan sin WebGL y cada escena define sus estados en `an`.
+Los esquemas animados (riñón obstruido, mucosa vaginal y reloj de la primera hora) están en `src/anim.js`. Avanzan con cada paso, funcionan sin WebGL y cada escena define sus estados en `an`. El clip de la célula de la vejiga es `src/refugio.webm`, un recorte de 4 segundos sin sonido; si el navegador no puede leerlo, queda el esquema dibujado.
+
+Las votaciones llevan cuatro opciones de una línea (unos 40 caracteres como máximo) y de longitud parecida, para que la correcta no se adivine por ser la más larga.
 
 Las fotos de ambiente de la versión clara (pasillo, sala, mesilla, frascos, blísteres y tira) están en `src/fotos-claro/` y sustituyen a las de `src/fotos/` solo en ese archivo. Son imágenes generadas con IA; el grupo de siete frascos es un montaje a partir del frasco único.

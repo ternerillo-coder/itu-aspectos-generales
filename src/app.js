@@ -259,7 +259,7 @@ function aviso(m) { const a = $('#aviso'); a.textContent = m; a.classList.add('o
 function construye(e) {
   if (e.voto) {
     const L = Object.keys(e.o);
-    return `<div class="col vote ${e.debate ? 'deb' : ''}"><h2>${e.voto}</h2><div class="opts">${L.map((l, k) => { const w = e.w ? e.w[k] : '', c = l === e.g ? 'bien' : w[0] === '~' ? 'casi' : 'mal'; return `<div class="opt ${c}" style="--d:${c === 'bien' ? .7 : .12 * k}s;--k:${k}"><b>${l}</b><span>${e.o[l]}${w ? `<small>${w.replace('~', '')}</small>` : ''}</span><em>${{ bien: '✓', casi: '~', mal: '✕' }[c]}</em></div>`; }).join('')}</div>
+    return `<div class="col vote ${e.debate ? 'deb' : ''}"><h2>${e.voto}</h2><div class="opts${L.length > 3 ? ' c4' : ''}">${L.map((l, k) => { const w = e.w ? e.w[k] : '', c = l === e.g ? 'bien' : w[0] === '~' ? 'casi' : 'mal'; return `<div class="opt ${c}" style="--d:${c === 'bien' ? .7 : .12 * k}s;--k:${k}"><b>${l}</b><span>${e.o[l]}${w ? `<small>${w.replace('~', '')}</small>` : ''}</span><em>${{ bien: '✓', casi: '~', mal: '✕' }[c]}</em></div>`; }).join('')}</div>
     <div class="hands"><span></span><i></i></div>${e.vivo ? '<div class="vit live"><div class="bad"><b id="lv0">104/62</b>mmHg ↓</div><div class="bad"><b id="lv1">118</b>lpm ↑</div><div class="bad"><b id="lv2">2,8</b>lactato, mmol/l ↑</div></div>' : ''}</div>`;
   }
   if (e.preg) return `<div class="ask"><h2>¿Qué le preguntaríais?</h2><p class="sm">Decidlo en voz alta. Tres respuestas lo deciden.</p>${e.preg.map(q => `<div class="q" style="--k:${e.preg.indexOf(q)}"><span>${q[0]}</span>${q[2] ? `<small>${q[2]}</small>` : ''}</div>`).join('')}</div>`;
@@ -312,6 +312,7 @@ function estado(adelante) {
   if (e.parte) { const on = n >= e.parte[0], neg = $('.negro', ui); if (rend) { if (on && adelante && n === e.parte[0] && !CALMA) { Son.soplo(1, 200, 2400, .25); neg && neg.classList.add('on'); luego(900, () => Son.callar(1)); luego(1000, () => foto && foto.parte(1, e.parte[1], e.parte[2], 1)); luego(1900, () => { neg && neg.classList.remove('on'); Son.callar(0); Son.bien(); }); } else { neg && neg.classList.remove('on'); foto.parte(on, e.parte[1], e.parte[2], !adelante); } } else fondo2d(e.bg, on ? { k: e.parte[1], ...e.parte[2] } : null); }
   if (e.bg2) { const b = n >= e.bg2[0] ? e.bg2[1] : e.bg; if (b !== bgAct) fondo(b, !adelante); }
   if (e.rebob) rebobina(adelante);
+  const vid = $('.clip video', ui); if (vid) { const on = n === 2; vid.parentNode.classList.toggle('on', on); vid.onloadedmetadata = null; const fin2 = () => { vid.currentTime = Math.max(0, vid.duration - .05); }; if (!on) vid.pause(); else if (adelante && !CALMA) { vid.currentTime = 0; vid.play().catch(() => {}); } else { vid.pause(); vid.readyState ? fin2() : (vid.onloadedmetadata = fin2); } }
   if (e.an) Anim.paso($('.anim', ui), e.an, n, adelante && !CALMA, CALMA); if (e.al) e.al(n, { ui, luego, CALMA });
   encuadra(); Son.pulso(e.ppm || 0); notas();
 }
@@ -395,7 +396,7 @@ const vela = () => navigator.wakeLock?.request('screen').catch(() => {}); docume
     micro.scene.updateMatrixWorld(); micro.update(.01, 0); post.render(rend, micro, 0);
     cv.addEventListener('webglcontextlost', ev => { ev.preventDefault(); aFijo('se ha perdido el contexto gráfico'); });
   } catch (err) { console.warn('Sin WebGL', err); rend = null; foto = micro = null; }
-  if (!rend) { cv.style.display = 'none'; cv2.style.display = 'block'; }
+  if (!rend) { cv.style.display = 'none'; cv2.style.display = 'block'; ponLuz(); }
   const h = parseInt(location.hash.slice(1)); if (h > 0 && ESC[h]) i = h;
   window.__app = { S: ESC, ir, talla, pasos, visible, previsto, avanza, vuelve, aFijo, foto: () => foto, micro: () => micro, rend: () => rend, get i() { return i; }, get n() { return n; }, set extra(v) { extra = v; }, get extra() { return extra; } };
   entra(1); if (PIDE && !CALMA) aviso('Vuestro sistema pide menos movimiento: la tecla A lo quita'); requestAnimationFrame(bucle); document.body.dataset.ready = 1;
