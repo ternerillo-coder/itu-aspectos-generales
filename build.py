@@ -26,3 +26,7 @@ for nombre, guion, titulo, pre in CLASES:
     c = h.replace(json.dumps(fot), json.dumps({**fot, **cla}), 1).replace('<html lang="es">', '<html lang="es" class="claro">', 1).replace('</style>', lee('claro.css') + '</style>', 1)
     for n, t in ((nombre + '.html', h), (nombre + '-claro.html', c)):
         (R / n).write_text(t, encoding='utf-8'); print(n, round(len(t) / 1e6, 2), 'MB', len(fot), 'imágenes')
+# viaje en 3D por dentro de la vía urinaria (tramo de Teresa)
+v = lee('viaje.html').replace('/*ESTILOS*/', css[:css.index('}') + 1] + lee('viaje.css'))
+for m, f in {'/*MOTOR*/': 'viaje-motor.js', '/*APP*/': 'viaje.js'}.items(): v = v.replace(m, lee(f).replace('</script', '<\\/script'))
+(R / 'viaje-teresa.html').write_text(v, encoding='utf-8'); print('viaje-teresa.html', round(len(v) / 1e6, 2), 'MB')

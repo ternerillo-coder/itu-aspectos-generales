@@ -32,3 +32,9 @@ Las fotos de ambiente de la versión clara (pasillo, sala, mesilla, frascos, bl�
 Los votos y el reloj se guardan aparte de los de la otra clase. En vez de la barra de resistencias, al final sale el balance: aciertos, veces que la clase se pasó y veces que se quedó corta.
 
 Comparte fotos y parte de los datos con «El último antibiótico»: no dar las dos al mismo grupo.
+
+## Viaje al riñón de Teresa (prueba en 3D)
+
+`viaje-teresa.html`: un plano secuencia de 12 paradas por dentro de la vía urinaria, de la vejiga a la piedra, la pelvis renal, la sangre y el doble J. Unos dos minutos. Código en `src/viaje.js`, `src/viaje.css` y `src/viaje.html`; `src/viaje-motor.js` es three.js r170 (licencia MIT) recortado. Lo genera también `python3 build.py`.
+
+Mandos: avanzar y volver como en las clases, P notas, F pantalla completa, A quitar el movimiento, B negro, H ayuda. `?baja` reduce la resolución y `?calma` cambia los vuelos por cortes. Sin gráficos 3D queda el texto. Es un esquema: ni la escala ni los colores son reales.
