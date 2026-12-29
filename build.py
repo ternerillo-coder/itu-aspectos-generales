@@ -35,3 +35,10 @@ webp = lambda p: 'data:image/webp;base64,' + b64(p); C = S / 'comic'; w = lee('c
 for f in ('bangers.woff2', 'patrick.woff2'): w = w.replace(f, 'data:font/woff2;base64,' + b64(C / f))
 w = lee('comic.html').replace('/*ESTILOS*/', w).replace('/*DIBUJOS*/', 'const DIBUJOS=' + json.dumps({p.stem: webp(p) for p in sorted(C.glob('*.webp'))})).replace('/*APP*/', lee('comic.js'))
 (R / 'comic-teresa.html').write_text(w, encoding='utf-8'); print('comic-teresa.html', round(len(w) / 1e6, 2), 'MB')
+# dos pruebas más con Teresa: la guardia en directo y el juicio
+K = S / 'casos'; arch = css[:css.index('}') + 1]
+for n, tit, fs in (('guardia', 'La guardia de Teresa', ('mano', 'amanecer', 'pasillo')), ('juicio', 'El juicio de Teresa', ('pasillo',))):
+    e = arch + lee('casos/comun.css') + lee(f'casos/{n}.css').replace('elite.woff2', 'data:font/woff2;base64,' + b64(K / 'elite.woff2')).replace('patrick.woff2', 'data:font/woff2;base64,' + b64(C / 'patrick.woff2'))
+    im = {**{k: jpg(S / 'fotos' / (k + '.jpg')) for k in fs}, 'eco': jpg(S / 'eco.jpg')}
+    h = f'<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{tit}</title><style>{e}</style></head><body><div id="esc"><div id="ia">Caso ficticio · imágenes hechas con IA</div><div id="aviso" role="status"></div><div id="ayuda"></div><div id="negro"></div></div><script>const FOTOS={json.dumps(im)};{lee("casos/comun.js")}</script><script>{lee(f"casos/{n}.js")}</script></body></html>'
+    (R / f'{n}-teresa.html').write_text(h, encoding='utf-8'); print(f'{n}-teresa.html', round(len(h) / 1e6, 2), 'MB')

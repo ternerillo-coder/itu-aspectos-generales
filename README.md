@@ -46,3 +46,11 @@ Mandos: avanzar y volver como en las clases, P notas, F pantalla completa, A qui
 - Mandos: `→`, espacio o clic avanzar (si está dibujando, lo termina), `←` volver, `P` notas, `F` pantalla completa, `A` movimiento, `B` negro, `H` ayuda. `?calma` lo abre sin movimiento y `#n` en la parada n.
 - Código en `src/comic.js`, `src/comic.css` y `src/comic.html`. Los dibujos de `src/comic/` salen de las fotos de la clase (hechas con IA) y de esquemas propios, pasados a tinta con `src/comic/hacer/obra.py`. Cada archivo guarda tres capas: tinta, orden de dibujo y zona roja.
 - Letras Bangers y Patrick Hand (licencia SIL OFL 1.1).
+
+## La guardia y el juicio de Teresa (dos pruebas más)
+
+El mismo caso contado de dos maneras, para comparar. Código en `src/casos/` (`comun.*` es compartido) y lo genera `python3 build.py`.
+
+- `guardia-teresa.html`: puesto de urgencias en directo. El reloj corre (1 minuto cada 8 segundos) y la clase decide con las teclas 1 a 9. `→` deja pasar el tiempo, `←` deshace, `M` oculta el menú, `S` quita el sonido, `R` empieza de nuevo y `B` para el reloj. La evolución de Teresa es un modelo inventado para la clase: no predice nada en un paciente real. Mejor ruta: 4, 5, 7, 9.
+- `juicio-teresa.html`: la clase es el jurado. Vota (1 a 4), abre cuatro de seis pruebas (1 a 6) y vuelve a votar. `→` subraya la pista y cierra la prueba.
+- En las dos: `P` notas, `F` pantalla completa, `A` movimiento, `H` ayuda, `?calma` sin movimiento. Letra Special Elite (licencia Apache 2.0).
