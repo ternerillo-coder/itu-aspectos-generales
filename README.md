@@ -38,3 +38,11 @@ Comparte fotos y parte de los datos con «El último antibiótico»: no dar las 
 `viaje-teresa.html`: un plano secuencia de 12 paradas por dentro de la vía urinaria, de la vejiga a la piedra, la pelvis renal, la sangre y el doble J. Unos dos minutos. Código en `src/viaje.js`, `src/viaje.css` y `src/viaje.html`; `src/viaje-motor.js` es three.js r170 (licencia MIT) recortado. Lo genera también `python3 build.py`.
 
 Mandos: avanzar y volver como en las clases, P notas, F pantalla completa, A quitar el movimiento, B negro, H ayuda. `?baja` reduce la resolución y `?calma` cambia los vuelos por cortes. Sin gráficos 3D queda el texto. Es un esquema: ni la escala ni los colores son reales.
+
+## La noche de Teresa (prueba en novela gráfica)
+
+`comic-teresa.html`: el mismo tramo de Teresa contado en una página de cómic que se dibuja delante de la clase. 16 paradas (13 si se vota la opción correcta), unos cuatro minutos con la votación. Blanco y negro; el rojo se reserva para la infección. Al votar (teclas 1 a 4) se dibuja la consecuencia de lo elegido, luego se borra y se dibuja la correcta.
+
+- Mandos: `→`, espacio o clic avanzar (si está dibujando, lo termina), `←` volver, `P` notas, `F` pantalla completa, `A` movimiento, `B` negro, `H` ayuda. `?calma` lo abre sin movimiento y `#n` en la parada n.
+- Código en `src/comic.js`, `src/comic.css` y `src/comic.html`. Los dibujos de `src/comic/` salen de las fotos de la clase (hechas con IA) y de esquemas propios, pasados a tinta con `src/comic/hacer/obra.py`. Cada archivo guarda tres capas: tinta, orden de dibujo y zona roja.
+- Letras Bangers y Patrick Hand (licencia SIL OFL 1.1).

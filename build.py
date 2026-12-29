@@ -30,3 +30,8 @@ for nombre, guion, titulo, pre in CLASES:
 v = lee('viaje.html').replace('/*ESTILOS*/', css[:css.index('}') + 1] + lee('viaje.css'))
 for m, f in {'/*MOTOR*/': 'viaje-motor.js', '/*APP*/': 'viaje.js'}.items(): v = v.replace(m, lee(f).replace('</script', '<\\/script'))
 (R / 'viaje-teresa.html').write_text(v, encoding='utf-8'); print('viaje-teresa.html', round(len(v) / 1e6, 2), 'MB')
+# novela gráfica en tinta (tramo de Teresa)
+webp = lambda p: 'data:image/webp;base64,' + b64(p); C = S / 'comic'; w = lee('comic.css')
+for f in ('bangers.woff2', 'patrick.woff2'): w = w.replace(f, 'data:font/woff2;base64,' + b64(C / f))
+w = lee('comic.html').replace('/*ESTILOS*/', w).replace('/*DIBUJOS*/', 'const DIBUJOS=' + json.dumps({p.stem: webp(p) for p in sorted(C.glob('*.webp'))})).replace('/*APP*/', lee('comic.js'))
+(R / 'comic-teresa.html').write_text(w, encoding='utf-8'); print('comic-teresa.html', round(len(w) / 1e6, 2), 'MB')
