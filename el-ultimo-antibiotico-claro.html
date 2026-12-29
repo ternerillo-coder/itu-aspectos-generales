@@ -4540,6 +4540,8 @@ function zona(hasta = ESC.length) {
   for (let j = 0; j < hasta; j++) { const e = ESC[j], d = e.ef && votos[e.id]; if (!d || !visible(e)) continue; hay = true; (e.ef[d] || []).forEach((s, k) => { const a = v[k]; v[k] = Math.min(k === 7 ? 2 : 3, a + s); if (a < 3 && v[k] >= 3) causa[k] = e.de; }); }
   return { v, causa, hay, quedan: v.filter(s => s < 3).length };
 }
+/* constantes de partida del debate: sistólica, diastólica, frecuencia, lactato y caída de la sistólica */
+const VIV = e => Array.isArray(e.vivo) ? e.vivo : [104, 62, 118, 2.8, 28];
 const tituloZona = (a, b) => { const p = CORTOS.filter((_, k) => a.v[k] < 3 && b.v[k] >= 3); return 'Vuestra zona: ' + (p.length > 1 ? `perdéis ${p.length} antibióticos` : p.length ? 'perdéis ' + p[0].toLowerCase() : a.v.some((s, k) => b.v[k] > s) ? 'suben las resistencias' : 'sin cambios'); };
 const porVotar = e => e.voto && e.id && (!e.g || n < pasos(e) - 1);
 function vota(l) { const e = ESC[i]; if (!porVotar(e) || !e.o[l]) return false; votos[e.id] = l; guarda('ua-votos', JSON.stringify(votos)); marcaVoto(); notas(); return true; }
@@ -4638,7 +4640,7 @@ function construye(e) {
   if (e.voto) {
     const L = Object.keys(e.o);
     return `<div class="col vote ${e.debate ? 'deb' : ''}"><h2>${e.voto}</h2><div class="opts${L.length > 3 ? ' c4' : ''}">${L.map((l, k) => { const w = e.w ? e.w[k] : '', c = l === e.g ? 'bien' : w[0] === '~' ? 'casi' : 'mal'; return `<div class="opt ${c}" data-l="${l}" style="--d:${c === 'bien' ? .7 : .12 * k}s;--k:${k}"><b>${l}</b><span>${e.o[l]}${w ? `<small>${w.replace('~', '')}</small>` : ''}</span><em>${{ bien: '✓', casi: '~', mal: '✕' }[c]}</em></div>`; }).join('')}</div>
-    <div class="hands"><span></span><i></i></div>${e.vivo ? '<div class="vit live"><div class="bad"><b id="lv0">104/62</b>mmHg ↓</div><div class="bad"><b id="lv1">118</b>lpm ↑</div><div class="bad"><b id="lv2">2,8</b>lactato, mmol/l ↑</div></div>' : ''}</div>`;
+    <div class="hands"><span></span><i></i></div>${e.vivo ? `<div class="vit live"><div class="bad"><b id="lv0">${VIV(e).slice(0, 2).join('/')}</b>mmHg ↓</div><div class="bad"><b id="lv1">${VIV(e)[2]}</b>lpm ↑</div><div class="bad"><b id="lv2">${String(VIV(e)[3]).replace('.', ',')}</b>lactato, mmol/l ↑</div></div>` : ''}</div>`;
   }
   if (e.preg) return `<div class="ask"><h2>¿Qué le preguntaríais?</h2><p class="sm">Decidlo en voz alta. Tres respuestas lo deciden.</p>${e.preg.map(q => `<div class="q" style="--k:${e.preg.indexOf(q)}"><span>${q[0]}</span>${q[2] ? `<small>${q[2]}</small>` : ''}</div>`).join('')}</div>`;
   return typeof e.html === 'function' ? e.html(zona()) : e.html;
@@ -4662,8 +4664,8 @@ function giraMes(w) { const z = MESES.indexOf(w.textContent); if (z < 0 || CALMA
 stage.addEventListener('animationend', ev => { if (ev.target === stage) stage.classList.remove('temblor'); });
 const tiembla = () => { if (CALMA) return; stage.classList.remove('temblor'); void stage.offsetWidth; stage.classList.add('temblor'); };
 function vivas() {
-  const a = performance.now(); clearInterval(vivo);
-  vivo = setInterval(() => { const s = Math.min(1, (performance.now() - a) / 80000), q = $('#lv0'); if (!q) return clearInterval(vivo); q.textContent = Math.round(104 - 28 * s) + '/' + Math.round(62 - 16 * s); $('#lv1').textContent = Math.round(118 + 18 * s); $('#lv2').textContent = (2.8 + 2.2 * s).toFixed(1).replace('.', ','); }, 900);
+  const a = performance.now(), V = VIV(ESC[i]); clearInterval(vivo);
+  vivo = setInterval(() => { const s = Math.min(1, (performance.now() - a) / 80000), q = $('#lv0'); if (!q) return clearInterval(vivo); q.textContent = Math.round(V[0] - V[4] * s) + '/' + Math.round(V[1] - V[4] * .57 * s); $('#lv1').textContent = Math.round(V[2] + 18 * s); $('#lv2').textContent = (V[3] + 2.2 * s).toFixed(1).replace('.', ','); }, 900);
 }
 function antibiograma(sel, serie, mov) { $$(sel + ' .abg i', ui).forEach((c, k) => { const f = () => { c.className = serie[k] ? 'R' : 'S'; c.textContent = serie[k] ? 'R' : 'S'; }; if (mov && !CALMA) luego(300 + k * 330, () => { f(); serie[k] ? (Son.golpe(), tiembla()) : Son.bien(); }); else f(); }); }
 

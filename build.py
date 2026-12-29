@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Une src/ en un único HTML que funciona sin conexión: python3 build.py"""
+"""Une src/ en un único HTML por clase y aspecto, que funciona sin conexión: python3 build.py"""
 import base64, json, pathlib
 R = pathlib.Path(__file__).parent; S = R / 'src'
 b64 = lambda p: base64.b64encode(p.read_bytes()).decode()
@@ -10,13 +10,19 @@ for p in sorted((S / 'fotos').glob('*.jpg')):
     d = S / 'prof' / p.name
     if d.exists(): img[k]['p'] = 'data:image/jpeg;base64,' + b64(d)
 css = lee('estilos.css').replace('archivo.woff2', 'data:font/woff2;base64,' + b64(S / 'archivo.woff2'))
-h = lee('pagina.html')
-for m, v in {'/*ESTILOS*/': css, '/*IMAGENES*/': json.dumps(img), '/*MOTOR*/': lee('motor.js'), '/*ESCENAS*/': lee('anim.js') + lee('escenas.js').replace('%ECO%', 'data:image/jpeg;base64,' + b64(S / 'eco.jpg')).replace('%CLIP%', 'data:video/webm;base64,' + b64(S / 'refugio.webm')), '/*APP*/': lee('app.js')}.items():
-    h = h.replace(m, v.replace('</script', '<\\/script') if m != '/*ESTILOS*/' else v)
 # dos aspectos con el mismo guion: sala de cine y laboratorio en blanco
 # la versión clara cambia las fotos de ambiente por las de src/fotos-claro
 CENTRO = {'pasillo': {'cl': .5}, 'mesilla': {'cl': .56, 'zm': 1.05}, 'tira': {'cl': .67, 'zm': 1.3}, 'sala': {'cl': .62, 'zm': 1.4}}
 claras = {p.stem: {'s': jpg(p), 'p': jpg(S / 'prof-claro' / p.name), **CENTRO.get(p.stem, {'cl': 1})} for p in sorted((S / 'fotos-claro').glob('*.jpg'))}
-c = h.replace(json.dumps(img), json.dumps({**img, **claras}), 1).replace('<html lang="es">', '<html lang="es" class="claro">', 1).replace('</style>', lee('claro.css') + '</style>', 1)
-for n, t in (('el-ultimo-antibiotico.html', h), ('el-ultimo-antibiotico-claro.html', c)):
-    (R / n).write_text(t, encoding='utf-8'); print(n, round(len(t) / 1e6, 2), 'MB')
+# dos clases con el mismo motor: archivo, guion, título y prefijo con el que el navegador guarda votos y reloj
+CLASES = (('el-ultimo-antibiotico', 'escenas.js', 'El último antibiótico', 'ua'), ('tratar-o-no-tratar', 'escenas-b.js', '¿Tratar o no tratar?', 'ub'))
+for nombre, guion, titulo, pre in CLASES:
+    esc = lee(guion); usa = lambda k: f"'{k}'" in esc or f"MI('{k[2:]}'" in esc or f"set: '{k[2:]}'" in esc or k in ('escudo', 'pasillo')
+    fot = {k: v for k, v in img.items() if usa(k)}; cla = {k: v for k, v in claras.items() if k in fot}
+    esc = esc.replace('%ECO%', jpg(S / 'eco.jpg')).replace('%CLIP%', 'data:video/webm;base64,' + b64(S / 'refugio.webm'))
+    h = lee('pagina.html').replace('<title>El último antibiótico', '<title>' + titulo)
+    for m, v in {'/*ESTILOS*/': css, '/*IMAGENES*/': json.dumps(fot), '/*MOTOR*/': lee('motor.js'), '/*ESCENAS*/': lee('anim.js') + esc, '/*APP*/': lee('app.js').replace("'ua-", f"'{pre}-")}.items():
+        h = h.replace(m, v.replace('</script', '<\\/script') if m != '/*ESTILOS*/' else v)
+    c = h.replace(json.dumps(fot), json.dumps({**fot, **cla}), 1).replace('<html lang="es">', '<html lang="es" class="claro">', 1).replace('</style>', lee('claro.css') + '</style>', 1)
+    for n, t in ((nombre + '.html', h), (nombre + '-claro.html', c)):
+        (R / n).write_text(t, encoding='utf-8'); print(n, round(len(t) / 1e6, 2), 'MB', len(fot), 'imágenes')

@@ -24,3 +24,11 @@ Los esquemas animados (riñón obstruido, mucosa vaginal y reloj de la primera h
 Las votaciones llevan cuatro opciones de una línea (unos 40 caracteres como máximo) y de longitud parecida, para que la correcta no se adivine por ser la más larga.
 
 Las fotos de ambiente de la versión clara (pasillo, sala, mesilla, frascos, blísteres y tira) están en `src/fotos-claro/` y sustituyen a las de `src/fotos/` solo en ese archivo. Son imágenes generadas con IA; el grupo de siete frascos es un montaje a partir del frasco único.
+
+## Clase B: «¿Tratar o no tratar?»
+
+`tratar-o-no-tratar.html` (cine) y `tratar-o-no-tratar-claro.html` (fondo blanco). Clase independiente con el mismo motor y los mismos mandos. Guion en `src/escenas-b.js`; revisión en `REVISION-B.md`. `python3 build.py` genera las dos clases.
+
+Los votos y el reloj se guardan aparte de los de la otra clase. En vez de la barra de resistencias, al final sale el balance: aciertos, veces que la clase se pasó y veces que se quedó corta.
+
+Comparte fotos y parte de los datos con «El último antibiótico»: no dar las dos al mismo grupo.
