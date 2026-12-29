@@ -54,3 +54,17 @@ El mismo caso contado de dos maneras, para comparar. Código en `src/casos/` (`c
 - `guardia-teresa.html`: puesto de urgencias en directo. El reloj corre (1 minuto cada 8 segundos) y la clase decide con las teclas 1 a 9. `→` deja pasar el tiempo, `←` deshace, `M` oculta el menú, `S` quita el sonido, `R` empieza de nuevo y `B` para el reloj. La evolución de Teresa es un modelo inventado para la clase: no predice nada en un paciente real. Mejor ruta: 4, 5, 7, 9.
 - `juicio-teresa.html`: la clase es el jurado. Vota (1 a 4), abre cuatro de seis pruebas (1 a 6) y vuelve a votar. `→` subraya la pista y cierra la prueba.
 - En las dos: `P` notas, `F` pantalla completa, `A` movimiento, `H` ayuda, `?calma` sin movimiento. Letra Special Elite (licencia Apache 2.0).
+
+## Tres clases completas: guardia, jurado y combinada
+
+Mismo banco de casos (`src/noche/banco.js`) y tres formas de darlo. Se generan con `python3 build.py`.
+
+| Archivo | Qué hace la clase | Previsto |
+|---|---|---|
+| `clase-guardia.html` | Atiende una noche entera; Teresa llega a las 3:12 y el reloj corre | 46 min |
+| `clase-juicio.html` | Juzga cuatro casos: vota, elige pruebas y vuelve a votar | 44 min |
+| `clase-combinada.html` | Juzga dos casos, hace la guardia y acaba juzgando su propia acta | 44 min |
+
+Los tiempos son estimados, no ensayados. `src/noche/motor.js` pinta y navega, `sim.js` es el paciente en directo, y cada clase es una lista de pantallas en su `.js`.
+Teclas: → avanza, ← vuelve o deshace, números votan/preguntan/abren, P notas con reloj, L aula con luz, M oculta menús, B negro y pausa, R repite la simulación, Mayús+R borra votos y reloj, H ayuda.
+La evolución de los pacientes simulados y sus tiempos son inventados.
