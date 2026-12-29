@@ -61,10 +61,14 @@ Mismo banco de casos (`src/noche/banco.js`) y tres formas de darlo. Se generan c
 
 | Archivo | Qué hace la clase | Previsto |
 |---|---|---|
-| `clase-guardia.html` | Atiende una noche entera; Teresa llega a las 3:12 y el reloj corre | 46 min |
+| `clase-guardia.html` | Atiende una noche entera; Teresa llega a las 3:12 y el reloj corre | 47-48 min |
 | `clase-juicio.html` | Juzga cuatro casos: vota, elige pruebas y vuelve a votar | 44 min |
 | `clase-combinada.html` | Juzga dos casos, hace la guardia y acaba juzgando su propia acta | 44 min |
 
 Los tiempos son estimados, no ensayados. `src/noche/motor.js` pinta y navega, `sim.js` es el paciente en directo, y cada clase es una lista de pantallas en su `.js`.
 Teclas: → avanza, ← vuelve o deshace, números votan/preguntan/abren, P notas con reloj, L aula con luz, M oculta menús, B negro y pausa, R repite la simulación, Mayús+R borra votos y reloj, H ayuda.
 La evolución de los pacientes simulados y sus tiempos son inventados.
+
+La guardia lleva además una capa visual (`src/noche/cine.js` y `cine.css`), que las otras dos no cargan: fotos con profundidad y respiración (WebGL), títulos y reloj animados, gráficos en lienzo (65 mujeres, 100 infecciones, tomas, mortalidad, vías urinarias) y la curva de la simulación con las decisiones del grupo.
+- `A` o `?calma` quitan el movimiento. Si el ordenador va lento, baja sola la calidad de las fotos y, al final, las deja quietas. Sin WebGL se ven fijas.
+- Las siete fotos de `src/noche/fotos/` están hechas con IA en Figma; su mapa de profundidad (`src/noche/prof/`), con MiDaS.

@@ -48,7 +48,13 @@ gc = lee('casos/guardia.css').split('#sim{')[0] + '#sim{' + lee('casos/guardia.c
 jc = '\n'.join(l for l in lee('casos/juicio.css').split('\n') if l.startswith(('.pap', '.on .pap', 'mark', '.pista')))
 ec = arch + lee('casos/comun.css') + gc + jc + ln('noche.css').replace('elite.woff2', 'data:font/woff2;base64,' + b64(K / 'elite.woff2')).replace('patrick.woff2', 'data:font/woff2;base64,' + b64(C / 'patrick.woff2'))
 for n, tit in (('guardia', 'Una noche de guardia'), ('juicio', 'El jurado'), ('combinada', 'Del jurado a la guardia')):
-    js = ln(n + '.js'); fs = sorted(p.stem for p in (S / 'fotos').glob('*.jpg') if f"'{p.stem}'" in js + ln('banco.js') + ln('sim.js'))
-    im = {**{k: jpg(S / 'fotos' / (k + '.jpg')) for k in fs}, 'eco': jpg(S / 'eco.jpg')}
-    h = f'<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{tit}</title><style>{ec}</style></head><body><div id="esc"><div id="prog"></div><div id="ia">Casos inventados · imágenes hechas con IA</div><div id="aviso" role="status"></div><div id="ayuda"></div><div id="negro"></div></div><script>const FOTOS={json.dumps(im)};{lee("casos/comun.js")}</script><script>{ln("motor.js")}</script><script>{ln("sim.js")}</script><script>{ln("banco.js")}{js}</script></body></html>'
-    (R / f'clase-{n}.html').write_text(h, encoding='utf-8'); print(f'clase-{n}.html', round(len(h) / 1e6, 2), 'MB', fs)
+    js = ln(n + '.js'); cine = n == 'guardia'; dirs = [S / 'fotos'] + [N / 'fotos'] * cine
+    todo = js + ln('banco.js') + ln('sim.js'); fs = {p.stem: p for d in dirs for p in sorted(d.glob('*.jpg')) if f"'{p.stem}'" in todo}
+    im = {**{k: jpg(p) for k, p in fs.items()}, 'eco': jpg(S / 'eco.jpg')}
+    pr = {k: jpg(p.parent.parent / 'prof' / p.name) for k, p in fs.items() if (p.parent.parent / 'prof' / p.name).exists()} if cine else {}
+    if cine: # las fotos microscópicas no tienen mapa de profundidad: plano
+        from io import BytesIO; from PIL import Image; g = BytesIO(); Image.new('L', (8, 8), 102).save(g, 'JPEG'); import base64
+        for k in fs: pr.setdefault(k, 'data:image/jpeg;base64,' + base64.b64encode(g.getvalue()).decode())
+    extra = f'<script>const PROF={json.dumps(pr)},CLIP="data:video/webm;base64,{b64(S / "refugio.webm")}";</script><script>{lee("anim.js")}</script><script>{ln("cine.js")}</script>' if cine else ''
+    h = f'<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{tit}</title><style>{ec}{ln("cine.css") if cine else ""}</style></head><body><div id="esc"><div id="prog"></div><div id="ia">Casos inventados · imágenes hechas con IA</div><div id="aviso" role="status"></div><div id="ayuda"></div><div id="negro"></div></div><script>const FOTOS={json.dumps(im)};{lee("casos/comun.js")}</script><script>{ln("motor.js")}</script><script>{ln("sim.js")}</script>{extra}<script>{ln("banco.js")}{js}</script></body></html>'
+    (R / f'clase-{n}.html').write_text(h, encoding='utf-8'); print(f'clase-{n}.html', round(len(h) / 1e6, 2), 'MB', len(fs), 'fotos')
